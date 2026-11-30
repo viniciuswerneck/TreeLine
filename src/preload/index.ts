@@ -96,6 +96,15 @@ const api: TreeLineAPI = {
     ipcRenderer.invoke('treeline:setRepoIdentity', repo, id, lang),
   getVersion: () => ipcRenderer.invoke('treeline:getVersion'),
   checkUpdates: () => ipcRenderer.invoke('treeline:checkUpdates'),
+  openRelease: (url: string) => ipcRenderer.invoke('treeline:openRelease', url),
+  canSelfUpdate: () => ipcRenderer.invoke('treeline:canSelfUpdate'),
+  installUpdate: (version: string) => ipcRenderer.invoke('treeline:installUpdate', version),
+  restartApp: () => ipcRenderer.invoke('treeline:restartApp'),
+  onUpdateProgress: (cb: (p: { phase: 'download' | 'verify' | 'install'; pct?: number }) => void) => {
+    const fn = (_e: unknown, p: { phase: 'download' | 'verify' | 'install'; pct?: number }): void => cb(p)
+    ipcRenderer.on('treeline:updateProgress', fn)
+    return () => ipcRenderer.removeListener('treeline:updateProgress', fn)
+  },
   aiDetect: () => ipcRenderer.invoke('treeline:aiDetect'),
   aiServerStart: () => ipcRenderer.invoke('treeline:aiServerStart'),
   aiServerStop: () => ipcRenderer.invoke('treeline:aiServerStop'),

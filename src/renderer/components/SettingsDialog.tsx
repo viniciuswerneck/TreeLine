@@ -6,6 +6,7 @@ import { LANGS, type Lang } from '../i18n'
 import { THEMES } from '../themes'
 import { useAiStore } from '../ai-store'
 import { usePullPrefs } from '../sync-state'
+import { useUpdate } from '../update-state'
 import { asPullMode } from '../../shared/sync-errors'
 import { SHORTCUT_DEFAULTS, SHORTCUT_LABELS, eventShortcut, findShortcutConflicts, formatShortcut, isCustomShortcut, type ShortcutAction } from '../shortcuts'
 
@@ -120,6 +121,8 @@ export default function SettingsDialog() {
   const setAutoFetchMin = useStore((s) => s.setAutoFetchMin)
   const autoFetchBg = useStore((s) => s.autoFetchBg)
   const setAutoFetchBg = useStore((s) => s.setAutoFetchBg)
+  const updEnabled = useUpdate((s) => s.enabled)
+  const setUpdEnabled = useUpdate((s) => s.setEnabled)
   const pullMode = usePullPrefs((s) => s.mode)
   const setPullMode = usePullPrefs((s) => s.setMode)
   const current = useStore((s) => s.current)
@@ -287,6 +290,10 @@ export default function SettingsDialog() {
           </div>
           <div className="two-col-col">
             <div className="dlg-section">{tr('settings.secFetch')}</div>
+            <label className="check-row">
+              <input type="checkbox" checked={updEnabled} onChange={(e) => setUpdEnabled(e.target.checked)} />
+              <span className="grow">{tr('upd.settingCheck')}</span>
+            </label>
             <label className="field">
               <span>{tr('settings.pullMode')}</span>
               <select value={pullMode} onChange={(e) => setPullMode(asPullMode(e.target.value))}>

@@ -37,6 +37,8 @@ import Toolbar from './components/Toolbar'
 import GoToFile from './components/GoToFile'
 import UpstreamDialog from './components/UpstreamDialog'
 import Welcome from './components/Welcome'
+import UpdateNotice from './components/UpdateNotice'
+import { useUpdate } from './update-state'
 import { useStore } from './store'
 import { useAiStore } from './ai-store'
 import { applyLang } from './i18n'
@@ -64,6 +66,11 @@ export default function App() {
   useEffect(() => {
     void loadRepos()
     // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
+
+  // Nova versão no GitHub: 1x no boot (se ligado no Settings). Sem rede, nada aparece.
+  useEffect(() => {
+    void useUpdate.getState().check()
   }, [])
 
   // Detecção do opencode (opcional): 1x no boot. Sem ele, nada aparece.
@@ -188,6 +195,7 @@ export default function App() {
     return (
       <div className="app">
         <Toolbar onCommitFocus={() => undefined} />
+        <UpdateNotice />
         <Welcome />
         <StatusBar />
         <SyncToast />
@@ -204,6 +212,7 @@ export default function App() {
         setTimeout(() => commitRef.current?.focus(), 80)
       }} />
       <TabBar />
+      <UpdateNotice />
       <SetupChecklist variant="banner" />
       <div className="body">
         <Sidebar />

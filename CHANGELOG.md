@@ -10,6 +10,18 @@ não case com o `package.json`.
 
 ## [Unreleased]
 
+### Added
+
+- **Aviso de nova versão + botão Atualizar**: ao abrir, o app consulta o
+  último release no GitHub (1 GET anônimo; desligável em Settings →
+  Sincronização) e mostra "TreeLine X disponível" com **Atualizar**,
+  **Novidades** e **Ignorar esta versão**. Instalado pelo `.deb`, o Atualizar
+  baixa o `.deb` do release (só do prefixo de downloads do TreeLine), confere o
+  sha256 com o `SHA256SUMS`, instala via `pkexec apt-get` (a senha vai na
+  janela do polkit, nunca pelo app) e oferece **Reiniciar agora**; fora do
+  `.deb` (dev/AppImage) o botão vira **Baixar** e abre a página do release.
+  O Sobre ganhou o mesmo botão.
+
 ## [0.7.0] - 2026-11-30
 
 ### Added

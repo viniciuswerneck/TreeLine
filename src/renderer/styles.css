@@ -1822,3 +1822,17 @@ kbd {
   background: color-mix(in srgb, #e5a00d 8%, var(--bg-panel));
 }
 .setup-store-warn ol { margin: 4px 0 0; padding-left: 18px; }
+
+/* ---- Aviso de nova versão ---- */
+.update-notice {
+  display: flex; align-items: center; gap: 10px; padding: 7px 12px;
+  background: color-mix(in srgb, var(--accent) 12%, var(--bg-panel)); color: var(--text-1);
+  border-bottom: 1px solid var(--border-line); font-size: 12.5px;
+}
+.update-notice > svg { flex: none; color: var(--accent); }
+.update-notice.error > svg { color: #e5484d; }
+.update-notice.done > svg { color: #46a758; }
+.update-text { flex: 1; min-width: 0; }
+.update-notice .mini-btn { margin-left: 0; flex: none; }
+.update-bar { flex: 0 0 160px; height: 4px; border-radius: 2px; background: var(--border-line); overflow: hidden; }
+.update-bar > span { display: block; height: 100%; background: var(--accent); transform-origin: left; transition: transform 150ms cubic-bezier(.2,.8,.2,1); }

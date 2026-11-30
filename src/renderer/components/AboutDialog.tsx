@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react'
 import { useStore } from '../store'
 import Dialog from './Dialog'
+import { useUpdate } from '../update-state'
+import { isNewerVersion } from '../../shared/version'
 
 /** Dialog Sobre: versão, descrição, licença MIT e créditos. */
 export default function AboutDialog() {
@@ -12,23 +14,19 @@ export default function AboutDialog() {
     window.treeline.getVersion().then(setVersion).catch(() => setVersion(''))
   }, [])
 
+  const upd = useUpdate()
+  const newer = isNewerVersion(upd.latest, upd.current)
   const checkUpdates = (): void => {
     setUpdate(tr('about.checking'))
-    void window.treeline
-      .checkUpdates()
-      .then((r) => {
-        if (!r.latest) {
-          setUpdate(tr('about.updateError'))
-          return
-        }
-        setUpdate(
-          r.latest === r.current
-            ? tr('about.upToDate', { v: r.current })
-            : `${tr('about.newVersion', { v: r.latest })} ${r.url}`
-        )
-      })
-      .catch(() => setUpdate(tr('about.updateError')))
+    void upd.check(true).then(() => {
+      const st = useUpdate.getState()
+      if (!st.latest) return setUpdate(tr('about.updateError'))
+      // Pedido explícito: o aviso volta mesmo se tinha sido dispensado/ignorado.
+      useUpdate.setState({ dismissed: false, skipped: null })
+      setUpdate(isNewerVersion(st.latest, st.current) ? tr('about.newVersion', { v: st.latest }) : tr('about.upToDate', { v: st.current }))
+    })
   }
+
 
   return (
     <Dialog title={tr('about.title')}>
@@ -51,6 +49,13 @@ export default function AboutDialog() {
         </button>
       </div>
       {update && <p className="muted" style={{ wordBreak: 'break-word' }}>{update}</p>}
+      {newer && upd.phase === 'idle' && (
+        <div className="modal-actions">
+          <button className="tool-btn primary" onClick={() => void upd.install()}>
+            {upd.canSelf ? tr('upd.update') : tr('upd.download')}
+          </button>
+        </div>
+      )}
     </Dialog>
   )
 }

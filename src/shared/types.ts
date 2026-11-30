@@ -615,6 +615,14 @@ export interface TreeLineAPI {
   runCustomAction(repo: string, id: string, ctx?: ActionContext, lang?: string): Promise<ActionResult>
   // Updates (GitHub Releases, sem auth)
   checkUpdates(): Promise<{ current: string; latest: string | null; url: string }>
+  /** Abre a página do release (só URLs de releases do TreeLine). */
+  openRelease(url: string): Promise<void>
+  /** App instalado pelo .deb (pode se atualizar sozinho via pkexec apt). */
+  canSelfUpdate(): Promise<boolean>
+  /** Baixa o .deb da versão, confere o sha256 e instala (pede a senha via polkit). */
+  installUpdate(version: string): Promise<{ installed: string }>
+  restartApp(): Promise<void>
+  onUpdateProgress(cb: (p: { phase: 'download' | 'verify' | 'install'; pct?: number }) => void): () => void
   // Assistente (opencode) — detecção opcional; o app funciona sem ele
   aiDetect(): Promise<AiStatus>
   /** Sobe o servidor embutido (idempotente) e devolve o estado. */
