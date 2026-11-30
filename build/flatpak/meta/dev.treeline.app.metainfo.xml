@@ -53,6 +53,15 @@
   </screenshots>
 
   <releases>
+    <release version="0.7.1" date="2026-11-30">
+      <description>
+        <p>TreeLine now tells you when a new version is available and, when
+        installed from the .deb package, updates itself with one click: it
+        downloads the release, checks its SHA-256 checksum and installs it
+        after you confirm with your password. The check can be turned off in
+        Settings.</p>
+      </description>
+    </release>
     <release version="0.7.0" date="2026-11-30">
       <description>
         <p>Easier for people coming from classic desktop Git GUIs: a new start

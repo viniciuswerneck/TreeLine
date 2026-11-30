@@ -10,6 +10,8 @@ não case com o `package.json`.
 
 ## [Unreleased]
 
+## [0.7.1] - 2026-11-30
+
 ### Added
 
 - **Aviso de nova versão + botão Atualizar**: ao abrir, o app consulta o

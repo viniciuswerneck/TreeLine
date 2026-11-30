@@ -4,7 +4,7 @@
 
 **TreeLine es un cliente Git visual (Git GUI) para Linux**: una app para Ubuntu/Debian con el flujo familiar de las GUIs Git clásicas de escritorio (Windows/Mac). Si buscabas una *Git GUI para Linux* o un *Git client para Linux* — es esto.
 
-![Linux](https://img.shields.io/badge/platform-Linux-blue) ![Electron](https://img.shields.io/badge/Electron-44-47848F) ![Status](https://img.shields.io/badge/status-0.7.0-green)
+![Linux](https://img.shields.io/badge/platform-Linux-blue) ![Electron](https://img.shields.io/badge/Electron-44-47848F) ![Status](https://img.shields.io/badge/status-0.7.1-green)
 
 > Implementación 100% original — proyecto independiente. Sigue el flujo de las GUIs Git clásicas de escritorio, sin copiar marca, iconos o textos.
 
@@ -39,7 +39,7 @@ Otras alternativas que la gente compara: GitKraken, GitHub Desktop (sin versión
 Descarga el `.deb` o el `.AppImage` en la página de **Releases** e instala:
 
 ```bash
-sudo apt install ./treeline-git-gui_0.7.0_amd64.deb
+sudo apt install ./treeline-git-gui_0.7.1_amd64.deb
 ```
 
 Requisito: `git >= 2.40`. Opcional: `git-lfs`, `git-flow`.
@@ -47,7 +47,7 @@ Requisito: `git >= 2.40`. Opcional: `git-lfs`, `git-flow`.
 ### Fedora / openSUSE (`.rpm`)
 
 ```bash
-sudo dnf install ./treeline-git-gui-0.7.0.x86_64.rpm
+sudo dnf install ./treeline-git-gui-0.7.1.x86_64.rpm
 ```
 
 ### Arch Linux (AUR)
