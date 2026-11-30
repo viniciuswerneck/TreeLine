@@ -1,5 +1,5 @@
 // Checklist da primeira execução (`treeline:setupCheck`): só LÊ o ambiente.
-// Nunca lê conteúdo de credenciais: de ~/.git-credentials só checa se existe,
+// Nunca lê conteúdo de credenciais: dos arquivos do helper `store` só o tamanho,
 // e do ssh-agent só o exit code de `ssh-add -l`.
 
 import { ipcMain } from 'electron'
@@ -9,7 +9,7 @@ import { homedir } from 'node:os'
 import { join } from 'node:path'
 import { simpleGit } from '../git/git'
 import { readOp } from '../git/runner'
-import { gitVersionOk, parseGitVersion, sshAgentState, type SetupCheck } from '../../shared/setup'
+import { gitVersionOk, parseGitVersion, sshAgentState, storeFiles, type SetupCheck } from '../../shared/setup'
 
 async function gitConfig(key: string): Promise<string> {
   try {
@@ -37,9 +37,11 @@ ipcMain.handle('treeline:setupCheck', () =>
     } catch {
       /* git ausente */
     }
+    // Helpers gerais + os específicos de host (ex.: `credential.https://github.com.helper` = gh).
     const helpers = await simpleGit()
-      .raw(['config', '--get-all', 'credential.helper'])
-      .then((o) => o.split('\n').map((s) => s.trim()).filter(Boolean))
+      .raw(['config', '--get-regexp', '^credential\\.(.+\\.)?helper$'])
+      .then((o) => o.split('\n').map((l) => l.replace(/^\S+\s*/, '').trim()))
+      .then((l) => l.filter(Boolean))
       .catch(() => [] as string[])
     let libsecretAvailable = false
     try {
@@ -49,10 +51,16 @@ ipcMain.handle('treeline:setupCheck', () =>
     } catch {
       /* sem libsecret */
     }
-    const plainCredentialsFile = await fs
-      .access(join(homedir(), '.git-credentials'))
-      .then(() => true)
-      .catch(() => false)
+    // Só o tamanho (stat): o conteúdo dos arquivos de credencial nunca é lido.
+    const sizes = await Promise.all(
+      storeFiles(helpers, homedir()).map((f) =>
+        fs
+          .stat(f)
+          .then((st) => st.size)
+          .catch(() => 0)
+      )
+    )
+    const plainCredentialsFile = sizes.some((n) => n > 0)
     const [name, email, ssh] = await Promise.all([gitConfig('user.name'), gitConfig('user.email'), sshAddExit()])
     return {
       gitVersion,

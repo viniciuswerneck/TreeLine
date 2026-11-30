@@ -156,8 +156,22 @@ body {
 /* ---- Toolbar padrão SourceTree moderno: anatomia única, grupos, badges ---- */
 .toolbar {
   display: flex; align-items: center; gap: 2px; flex-wrap: nowrap;
-  overflow-x: auto; min-height: 50px; padding: 6px 12px;
+  /* Sem barra de rolagem: a toolbar se compacta (rótulos somem, ficam os
+     ícones com o nome no tooltip) antes de faltar espaço; a rolagem fica só
+     como último recurso em janelas muito estreitas, sem barra visível. */
+  overflow-x: auto; scrollbar-width: none; min-height: 50px; padding: 6px 12px;
   background: var(--bg-panel); border-bottom: 1px solid var(--border-line);
+  container-type: inline-size; container-name: toolbar;
+}
+.toolbar::-webkit-scrollbar { display: none; }
+@container toolbar (max-width: 1324px) {
+  .toolbar-ops .tool-label { display: none; }
+  .toolbar-ops .tool-btn { padding: 0 9px; }
+}
+@container toolbar (max-width: 984px) {
+  .tool-label { display: none; }
+  .toolbar .tool-btn:not(.icon-only) { padding: 0 8px; }
+  .toolbar-sep { margin: 0 4px; }
 }
 .toolbar-group { display: flex; align-items: center; gap: 2px; flex-shrink: 0; }
 .toolbar-right { margin-left: auto; }

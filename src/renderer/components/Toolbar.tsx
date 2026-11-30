@@ -102,7 +102,7 @@ export default function Toolbar({ onCommitFocus }: { onCommitFocus: () => void }
           count={stagedCount > 0 ? stagedCount : (toStageCount > 0 ? toStageCount : 0)}
           onClick={onCommitFocus}
         >
-          <Check size={16} /> {tr('toolbar.commit')}
+          <Check size={16} /> <span className="tool-label">{tr('toolbar.commit')}</span>
         </ActionButton>
       </div>
       <span className="toolbar-sep" />
@@ -121,7 +121,7 @@ export default function Toolbar({ onCommitFocus }: { onCommitFocus: () => void }
             count={ahead}
             onClick={() => void doPush()}
           >
-            <Upload size={16} /> {sync.op === 'push' && busy ? '…' : tr('toolbar.push')}
+            <Upload size={16} /> <span className="tool-label">{sync.op === 'push' && busy ? '…' : tr('toolbar.push')}</span>
           </ActionButton>
         </span>
         <ActionButton
@@ -132,16 +132,16 @@ export default function Toolbar({ onCommitFocus }: { onCommitFocus: () => void }
           attention={behind > 0}
           count={behind > 0 ? behind : undefined}
         >
-          <Download size={16} /> {sync.op === 'pull' && busy ? '…' : tr('toolbar.pull')}
+          <Download size={16} /> <span className="tool-label">{sync.op === 'pull' && busy ? '…' : tr('toolbar.pull')}</span>
         </ActionButton>
         <ActionButton title={tr('toolbar.fetchFrom')} disabled={!ready} onClick={() => void doFetch()}>
-          <RefreshCw size={16} /> {sync.op === 'fetch' && busy ? '…' : loading ? '…' : tr('toolbar.fetch')}
+          <RefreshCw size={16} /> <span className="tool-label">{sync.op === 'fetch' && busy ? '…' : loading ? '…' : tr('toolbar.fetch')}</span>
         </ActionButton>
       </div>
       <span className="toolbar-sep" />
-      <div className="toolbar-group">
+      <div className="toolbar-group toolbar-ops">
         <ActionButton title={tr('toolbar.branch')} disabled={!ready} onClick={() => openDlg('branch')}>
-          <GitBranch size={16} /> {tr('toolbar.branch')}
+          <GitBranch size={16} /> <span className="tool-label">{tr('toolbar.branch')}</span>
         </ActionButton>
         <ActionButton
           title={mergeBusy ? tr('merge.inProg', { f: '' }) : tr('toolbar.merge')}
@@ -149,24 +149,24 @@ export default function Toolbar({ onCommitFocus }: { onCommitFocus: () => void }
           attention={mergeBusy}
           onClick={() => openDlg('merge')}
         >
-          <GitMerge size={16} /> {tr('toolbar.merge')}
+          <GitMerge size={16} /> <span className="tool-label">{tr('toolbar.merge')}</span>
         </ActionButton>
         <ActionButton title={tr('toolbar.stash')} disabled={!ready} count={stashCount} onClick={() => openDlg('stash')}>
-          <Archive size={16} /> {tr('toolbar.stash')}
+          <Archive size={16} /> <span className="tool-label">{tr('toolbar.stash')}</span>
         </ActionButton>
         <ActionButton title={tr('toolbar.tag')} disabled={!ready} onClick={() => openDlg('tag')}>
-          <Tag size={16} /> {tr('toolbar.tag')}
+          <Tag size={16} /> <span className="tool-label">{tr('toolbar.tag')}</span>
         </ActionButton>
       </div>
       <span className="toolbar-sep" />
-      <div className="toolbar-group">
+      <div className="toolbar-group toolbar-ops">
         <ActionButton
           title={rebaseBusy ? tr('rebase.inProg', { f: '' }) : tr('toolbar.rebase')}
           disabled={!ready}
           attention={rebaseBusy}
           onClick={() => openDlg('rebase')}
         >
-          <Repeat size={16} /> {tr('toolbar.rebase')}
+          <Repeat size={16} /> <span className="tool-label">{tr('toolbar.rebase')}</span>
         </ActionButton>
         <ActionButton
           title={pickBusy ? tr('pick.inProg') : tr('toolbar.cherryPick')}
@@ -174,10 +174,10 @@ export default function Toolbar({ onCommitFocus }: { onCommitFocus: () => void }
           attention={pickBusy}
           onClick={() => openDlg('pick')}
         >
-          <Cherry size={16} /> {tr('toolbar.cherryPick')}
+          <Cherry size={16} /> <span className="tool-label">{tr('toolbar.cherryPick')}</span>
         </ActionButton>
         <ActionButton title={tr('toolbar.gitflow')} disabled={!ready} onClick={() => openDlg('flow')}>
-          <Workflow size={16} /> {tr('toolbar.flow')}
+          <Workflow size={16} /> <span className="tool-label">{tr('toolbar.flow')}</span>
         </ActionButton>
       </div>
       <span className="toolbar-sep" />

@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { CircleAlert, CircleCheck, Info, X } from 'lucide-react'
 import { useStore } from '../store'
 import type { DictKey } from '../i18n'
-import { setupIssues, usesPlainStore, type SetupCheck, type SetupIssue } from '../../shared/setup'
+import { describeHelpers, setupIssues, type SetupCheck, type SetupIssue } from '../../shared/setup'
 
 const DISMISS_KEY = 'treeline-setup-dismissed'
 
@@ -104,7 +104,7 @@ export default function SetupChecklist({ variant }: { variant: 'full' | 'banner'
     </li>
   )
 
-  const plain = usesPlainStore(check.helpers) || check.plainCredentialsFile
+  const plain = check.plainCredentialsFile
   return (
     <div className="setup-check">
       <div className="dlg-section">{tr('setup.title')}</div>
@@ -123,7 +123,7 @@ export default function SetupChecklist({ variant }: { variant: 'full' | 'banner'
         {row(
           !plain && check.helpers.length > 0,
           tr('setup.credentials'),
-          plain ? tr('setup.plainStore.long') : check.helpers.length ? check.helpers.join(', ') : tr('setup.noHelper.short'),
+          plain ? tr('setup.plainStore.long') : check.helpers.length ? describeHelpers(check.helpers).join(', ') : tr('setup.noHelper.short'),
           (plain || check.helpers.length === 0) && (
             <button className="mini-btn primary" onClick={openCredentials}>
               {tr('setup.fixCredentials')}

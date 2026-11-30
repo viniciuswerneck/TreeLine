@@ -7,7 +7,6 @@ import { THEMES } from '../themes'
 import { useAiStore } from '../ai-store'
 import { usePullPrefs } from '../sync-state'
 import { asPullMode } from '../../shared/sync-errors'
-import { usesPlainStore } from '../../shared/setup'
 import { SHORTCUT_DEFAULTS, SHORTCUT_LABELS, eventShortcut, findShortcutConflicts, formatShortcut, isCustomShortcut, type ShortcutAction } from '../shortcuts'
 
 
@@ -126,6 +125,15 @@ export default function SettingsDialog() {
   const current = useStore((s) => s.current)
   const rerere = useStore((s) => s.rerere)
   const toggleRerere = useStore((s) => s.toggleRerere)
+  // Aviso de token em texto plano só com segredo de fato salvo (arquivo do
+  // helper `store` com conteúdo) — `setupCheck` só olha o tamanho.
+  const [plainSecrets, setPlainSecrets] = useState(false)
+  useEffect(() => {
+    window.treeline
+      .setupCheck()
+      .then((c) => setPlainSecrets(c.plainCredentialsFile))
+      .catch(() => setPlainSecrets(false))
+  }, [])
   const credHelper = useStore((s) => s.credHelper)
   const setCredHelper = useStore((s) => s.setCredHelper)
   const tr = useStore((s) => s.tr)
@@ -376,7 +384,7 @@ export default function SettingsDialog() {
             {credHelper && !credHelper.libsecretAvailable && (
               <p className="muted" style={{ fontSize: '11px' }}>{tr('settings.credUnavailable')}</p>
             )}
-            {credHelper && usesPlainStore(credHelper.current) && (
+            {plainSecrets && (
               <div className="setup-store-warn" role="alert">
                 <strong>{tr('setup.plainStore.short')}</strong>
                 <ol>
