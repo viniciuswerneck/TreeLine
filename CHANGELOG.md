@@ -12,6 +12,14 @@ não case com o `package.json`.
 
 ### Added
 
+- **Atalhos visíveis**: tela "Atalhos de teclado" (`Ctrl+/`, botão de teclado
+  na toolbar e entrada na paleta) com o mapa atual, inclusive remapeamentos;
+  a paleta `Ctrl+K` mostra o atalho de cada comando, ganha "Ir para arquivo",
+  "Abrir repositório…" e "Atalhos", e busca por palavras em qualquer ordem e
+  sem acento (`lib/match.ts`). Tooltip do Terminal mostra o atalho.
+- **Toolbar mais clara**: ícones sem rótulo ganharam nome descritivo e
+  `aria-label` ("Reflog — desfazer e recuperar commits", "Remotos — adicionar,
+  editar URL, clonar"). Itens da paleta passam a ocupar a linha inteira.
 - **Erros do git com próximo passo em todas as operações** (branch, merge,
   commit, rebase, cherry-pick, revert, stash, tag…): `src/renderer/git-errors.ts`
   reconhece ~17 mensagens comuns (index.lock, identidade não configurada,

@@ -1015,9 +1015,10 @@ body {
 }
 .palette-list { overflow-y: auto; padding: 6px; }
 .palette-item {
-  display: flex; align-items: center; gap: 8px;
-  padding: 8px 10px; border-radius: var(--radius-sm);
-  font-size: 13px; cursor: pointer;
+  display: flex; align-items: center; gap: 8px; width: 100%;
+  padding: 8px 10px; border: none; border-radius: var(--radius-sm);
+  background: transparent; color: var(--text-1); font: inherit; font-size: 13px;
+  text-align: left; cursor: pointer;
 }
 .palette-item.active { background: var(--bg-hover); }
 .palette-item .group { margin-left: auto; font-size: 11px; color: var(--text-2); }
@@ -1768,3 +1769,15 @@ select:focus-visible {
 /* Estados de foco e hover para acessibilidade */
 .diff-view:hover { --bg-hover-color: var(--bg-hover); }
 .diff-view:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; background: var(--bg-hover); }
+
+/* ---- Atalhos (paleta + tela Ctrl+/) ---- */
+kbd {
+  display: inline-block; padding: 1px 6px; border-radius: 4px; font: 11px/1.5 ui-monospace, monospace;
+  background: var(--bg-app); color: var(--text-1); border: 1px solid var(--border-line);
+  box-shadow: inset 0 -1px 0 var(--border-line); white-space: nowrap;
+}
+.palette-meta { margin-left: auto; display: inline-flex; align-items: center; gap: 8px; }
+.keys-table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+.keys-table td { padding: 6px 4px; border-bottom: 1px solid var(--border-line); }
+.keys-table td:last-child { text-align: right; }
+.keys-foot { display: flex; justify-content: flex-end; margin-top: 12px; }

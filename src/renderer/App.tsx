@@ -24,6 +24,7 @@ import RemotesDialog from './components/RemotesDialog'
 import LfsDialog from './components/LfsDialog'
 import ResetDialog from './components/ResetDialog'
 import SettingsDialog from './components/SettingsDialog'
+import ShortcutsDialog from './components/ShortcutsDialog'
 import Sidebar from './components/Sidebar'
 import StashDialog from './components/StashDialog'
 import StatusBar from './components/StatusBar'
@@ -111,6 +112,11 @@ export default function App() {
         e.preventDefault()
         const st = useStore.getState()
         if (st.current) st.openDlg('codeSearch')
+        return
+      }
+      if (st0.matchShortcut('shortcuts', e)) {
+        e.preventDefault()
+        if (useStore.getState().current) useStore.getState().openDlg('shortcuts')
         return
       }
       if (st0.matchShortcut('palette', e)) {
@@ -229,6 +235,7 @@ export default function App() {
       {dialog === 'fileHistory' && <FileHistoryDialog />}
       {dialog === 'compare' && <CompareDialog />}
       {dialog === 'about' && <AboutDialog />}
+      {dialog === 'shortcuts' && <ShortcutsDialog />}
       {dialog === 'custom' && <CustomActionsDialog />}
       {dialog === 'lfs' && <LfsDialog />}
       {dialog === 'codeSearch' && <CodeSearchDialog />}

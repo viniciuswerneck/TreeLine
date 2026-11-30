@@ -16,10 +16,10 @@ import {
   Tag,
   Terminal,
   Upload,
-  Workflow
-} from 'lucide-react'
+  Workflow, Keyboard } from 'lucide-react'
 import { dialogOps, useStore } from '../store'
 import { opencodeCommand, useAiStore } from '../ai-store'
+import { formatShortcut, type ShortcutAction } from '../shortcuts'
 
 // Barra superior padrão SourceTree moderno: mesma ordem e terminologia da
 // visão (`01-visao.md` §4.2), arte própria TreeLine com ícones Lucide.
@@ -50,6 +50,7 @@ export default function Toolbar({ onCommitFocus }: { onCommitFocus: () => void }
   const doPushForce = useStore((s) => s.doPushForce)
   const openMenu = useStore((s) => s.openMenu)
   const current = useStore((s) => s.current)
+  const shortcuts = useStore((s) => s.shortcuts)
   const tr = useStore((s) => s.tr)
   const ready = !!current && !busy
 
@@ -77,9 +78,14 @@ export default function Toolbar({ onCommitFocus }: { onCommitFocus: () => void }
     )
   }
 
+  /** "Abrir no Terminal (Ctrl+`)": o atalho atual (respeita remapeamento) no tooltip. */
+  function withKey(title: string, action: ShortcutAction): string {
+    return `${title} (${formatShortcut(shortcuts[action])})`
+  }
+
   function IconButton(props: { title: string; disabled?: boolean; onClick?: () => void; children: React.ReactNode }) {
     return (
-      <button className="tool-btn icon-only" title={props.title} disabled={props.disabled} onClick={props.onClick}>
+      <button className="tool-btn icon-only" title={props.title} aria-label={props.title} disabled={props.disabled} onClick={props.onClick}>
         {props.children}
       </button>
     )
@@ -185,7 +191,7 @@ export default function Toolbar({ onCommitFocus }: { onCommitFocus: () => void }
         <IconButton title={tr('menu.openPR')} disabled={!ready} onClick={() => void dialogOps.openPR()}>
           <ExternalLink size={16} />
         </IconButton>
-      <IconButton title={tr('toolbar.terminal')} disabled={!ready} onClick={toggleTerminal}>
+      <IconButton title={withKey(tr('toolbar.terminal'), 'terminal')} disabled={!ready} onClick={toggleTerminal}>
         <Terminal size={16} />
       </IconButton>
         <IconButton
@@ -197,6 +203,9 @@ export default function Toolbar({ onCommitFocus }: { onCommitFocus: () => void }
           }}
         >
           <Bot size={16} />
+        </IconButton>
+        <IconButton title={withKey(tr('keys.title'), 'shortcuts')} disabled={!ready} onClick={() => openDlg('shortcuts')}>
+          <Keyboard size={16} />
         </IconButton>
         <IconButton title={tr('about.title')} onClick={() => openDlg('about')}>
           <Info size={16} />

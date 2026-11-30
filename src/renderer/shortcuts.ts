@@ -1,7 +1,9 @@
 // Atalhos remapeáveis do TreeLine (persistidos em localStorage).
 // Formato: "ctrl+k", "ctrl+shift+enter", "f5". Modificadores: ctrl/meta (+shift+alt).
 
-export type ShortcutAction = 'palette' | 'sidebar' | 'search' | 'refresh' | 'commit' | 'terminal' | 'gotoFile' | 'codeSearch' | 'assistant'
+import type { DictKey } from './i18n'
+
+export type ShortcutAction = 'palette' | 'sidebar' | 'search' | 'refresh' | 'commit' | 'terminal' | 'gotoFile' | 'codeSearch' | 'assistant' | 'shortcuts'
 
 export const SHORTCUT_DEFAULTS: Record<ShortcutAction, string> = {
   palette: 'ctrl+k',
@@ -12,7 +14,22 @@ export const SHORTCUT_DEFAULTS: Record<ShortcutAction, string> = {
   refresh: 'f5',
   commit: 'ctrl+enter',
   terminal: 'ctrl+`',
-  assistant: 'ctrl+shift+a'
+  assistant: 'ctrl+shift+a',
+  shortcuts: 'ctrl+/'
+}
+
+/** Rótulo i18n de cada ação (Settings, tela de atalhos, paleta). */
+export const SHORTCUT_LABELS: Record<ShortcutAction, DictKey> = {
+  palette: 'pal.title',
+  gotoFile: 'pal.gotoFile',
+  codeSearch: 'pal.codeSearch',
+  sidebar: 'pal.toggleSidebar',
+  search: 'side.search',
+  refresh: 'common.refresh',
+  commit: 'toolbar.commit',
+  terminal: 'toolbar.terminal',
+  assistant: 'ai.toolbarAssistant',
+  shortcuts: 'keys.title'
 }
 
 const STORAGE_KEY = 'treeline-shortcuts'

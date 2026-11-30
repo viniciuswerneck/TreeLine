@@ -13,7 +13,7 @@ export type DialogKind =
   | 'branch' | 'merge' | 'stash' | 'tag' | 'rebase'
   | 'pick' | 'flow' | 'reflog' | 'remotes'
   | 'reset' | 'rebaseInteractive' | 'blame' | 'fileHistory' | 'compare'
-  | 'about' | 'custom' | 'lfs' | 'codeSearch' | 'upstream'
+  | 'about' | 'custom' | 'lfs' | 'codeSearch' | 'upstream' | 'shortcuts'
 
 export interface ContextMenuState {
   x: number

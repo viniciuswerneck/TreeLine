@@ -3,14 +3,19 @@ import type { CustomAction } from '../../shared/types'
 import { dialogOps, useStore } from '../store'
 import { opencodeCommand, useAiStore } from '../ai-store'
 import { useFocusTrap } from '../lib/a11y'
+import { formatShortcut, type ShortcutAction } from '../shortcuts'
+import { paletteMatch } from '../lib/match'
 
 interface PalCmd {
   /** id estável quando o label pode repetir (custom actions). */
   id?: string
   label: string
   hint: string
+  /** Atalho mostrado à direita (mapa atual, respeita remapeamento). */
+  keys?: ShortcutAction
   run: () => void | Promise<unknown>
 }
+
 
 /** Paleta de comandos (Ctrl+K): sync, dialogs, PR, terminal, settings, refresh. */
 export default function CommandPalette() {
@@ -28,6 +33,8 @@ export default function CommandPalette() {
   const toggleTerminal = useStore((s) => s.toggleTerminal)
   const toggleSidebar = useStore((s) => s.toggleSidebar)
   const tr = useStore((s) => s.tr)
+  const shortcuts = useStore((s) => s.shortcuts)
+  const openRepoDialog = useStore((s) => s.openDialog)
 
   const [filter, setFilter] = useState('')
   const [index, setIndex] = useState(0)
@@ -79,9 +86,10 @@ export default function CommandPalette() {
       { label: tr('pal.remotes'), hint: 'dialog', run: () => openDlg('remotes') },
       { label: tr('pal.reset'), hint: 'dialog', run: () => openDlg('reset') },
       { label: tr('pal.rebaseInteractive'), hint: 'dialog', run: () => openDlg('rebaseInteractive') },
-      { label: tr('pal.codeSearch'), hint: 'dialog', run: () => openDlg('codeSearch') },
+      { label: tr('pal.codeSearch'), hint: 'dialog', keys: 'codeSearch', run: () => openDlg('codeSearch') },
+      { label: tr('pal.gotoFile'), hint: 'view', keys: 'gotoFile', run: () => useStore.getState().setGoToFileOpen(true) },
       { label: tr('pal.openPR'), hint: 'remote', run: dialogOps.openPR },
-      { label: tr('pal.terminal'), hint: 'view', run: toggleTerminal },
+      { label: tr('pal.terminal'), hint: 'view', keys: 'terminal', run: toggleTerminal },
       {
         label: tr('pal.opencode'),
         hint: 'ai',
@@ -91,18 +99,19 @@ export default function CommandPalette() {
         }
       },
       { label: tr('pal.about'), hint: 'view', run: () => openDlg('about') },
-      { label: tr('pal.toggleSidebar'), hint: 'view', run: toggleSidebar },
+      { label: tr('pal.toggleSidebar'), hint: 'view', keys: 'sidebar', run: toggleSidebar },
+      { label: tr('keys.title'), hint: 'view', keys: 'shortcuts', run: () => openDlg('shortcuts') },
+      { label: tr('app.openRepo'), hint: 'repo', run: openRepoDialog },
       { label: tr('pal.customActions'), hint: 'view', run: () => openDlg('custom') },
       ...custom.map((a) => ({ id: `custom:${a.id}`, label: `▶ ${a.name}`, hint: 'custom', run: () => runCustom(a.id) })),
       { label: tr('pal.settings'), hint: 'view', run: openSettings },
-      { label: tr('common.refresh'), hint: 'view', run: refresh }
+      { label: tr('common.refresh'), hint: 'view', keys: 'refresh', run: refresh }
     ],
-    [custom, doFetch, doPull, doPush, doPushForce, openDlg, openSettings, refresh, stageAll, toggleSidebar, toggleTerminal, tr, unstageAll]
+    [custom, doFetch, doPull, doPush, doPushForce, openDlg, openRepoDialog, openSettings, refresh, stageAll, toggleSidebar, toggleTerminal, tr, unstageAll]
   )
 
   const filtered = useMemo(() => {
-    const q = filter.toLowerCase()
-    return commands.filter((c) => c.label.toLowerCase().includes(q))
+    return commands.filter((c) => paletteMatch(c.label, filter))
   }, [commands, filter])
 
   const exec = (cmd: PalCmd | undefined): void => {
@@ -163,7 +172,10 @@ export default function CommandPalette() {
                 onMouseEnter={() => setIndex(i)}
               >
                 <span>{cmd.label}</span>
-                <span className="muted">{cmd.hint}</span>
+                <span className="palette-meta">
+                  {cmd.keys && <kbd>{formatShortcut(shortcuts[cmd.keys])}</kbd>}
+                  <span className="muted">{cmd.hint}</span>
+                </span>
               </button>
             ))}
           </div>

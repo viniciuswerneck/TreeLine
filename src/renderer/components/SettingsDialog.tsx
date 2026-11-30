@@ -2,24 +2,13 @@ import { X } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { useStore } from '../store'
 import { useFocusTrap } from '../lib/a11y'
-import { LANGS, type DictKey, type Lang } from '../i18n'
+import { LANGS, type Lang } from '../i18n'
 import { THEMES } from '../themes'
 import { useAiStore } from '../ai-store'
 import { usePullPrefs } from '../sync-state'
 import { asPullMode } from '../../shared/sync-errors'
-import { SHORTCUT_DEFAULTS, eventShortcut, findShortcutConflicts, formatShortcut, isCustomShortcut, type ShortcutAction } from '../shortcuts'
+import { SHORTCUT_DEFAULTS, SHORTCUT_LABELS, eventShortcut, findShortcutConflicts, formatShortcut, isCustomShortcut, type ShortcutAction } from '../shortcuts'
 
-const SHORTCUT_LABELS: Record<ShortcutAction, DictKey> = {
-  palette: 'pal.title',
-  gotoFile: 'pal.gotoFile',
-  codeSearch: 'pal.codeSearch',
-  sidebar: 'side.workspace',
-  search: 'side.search',
-  refresh: 'common.refresh',
-  commit: 'toolbar.commit',
-  terminal: 'toolbar.terminal',
-  assistant: 'ai.toolbarAssistant'
-}
 
 /** Editor de atalhos: filtro, captura de teclas, conflitos e reset por linha. */
 function ShortcutsEditor() {
