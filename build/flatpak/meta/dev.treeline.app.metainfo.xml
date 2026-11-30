@@ -53,6 +53,17 @@
   </screenshots>
 
   <releases>
+    <release version="0.7.0" date="2026-11-30">
+      <description>
+        <p>Easier for people coming from classic desktop Git GUIs: a new start
+        screen (open, clone or create a repository, recent repositories and an
+        environment check), Pull with rebase or merge offered right in the error
+        notice, Git errors explained with the next step, visible keyboard
+        shortcuts (Ctrl+/), close one or all tabs from the tab menu and a
+        history graph where each branch keeps its own column down to its parent.
+        Now also packaged as .rpm, with an AUR recipe.</p>
+      </description>
+    </release>
     <release version="0.6.16" date="2026-10-13">
       <description>
         <p>Dates in English now use the ISO format

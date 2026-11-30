@@ -4,7 +4,7 @@
 
 **TreeLine es un cliente Git visual (Git GUI) para Linux**: una app para Ubuntu/Debian con el flujo familiar de las GUIs Git clásicas de escritorio (Windows/Mac). Si buscabas una *Git GUI para Linux* o un *Git client para Linux* — es esto.
 
-![Linux](https://img.shields.io/badge/platform-Ubuntu%2FDebian-blue) ![Electron](https://img.shields.io/badge/Electron-44-47848F) ![Status](https://img.shields.io/badge/status-0.6.16-green)
+![Linux](https://img.shields.io/badge/platform-Linux-blue) ![Electron](https://img.shields.io/badge/Electron-44-47848F) ![Status](https://img.shields.io/badge/status-0.7.0-green)
 
 > Implementación 100% original — proyecto independiente. Sigue el flujo de las GUIs Git clásicas de escritorio, sin copiar marca, iconos o textos.
 

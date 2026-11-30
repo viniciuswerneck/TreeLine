@@ -10,6 +10,8 @@ não case com o `package.json`.
 
 ## [Unreleased]
 
+## [0.7.0] - 2026-11-30
+
 ### Added
 
 - **Pacote `.rpm`** (Fedora/openSUSE) no release, ao lado de `.deb` e
@@ -45,9 +47,25 @@ não case com o `package.json`.
   ref inexistente, rede, chave SSH) e mostra a orientação no idioma da UI antes
   do detalhe original. Mensagens já traduzidas pelo main vêm com a tag
   `[tl:handled]`/`[tl:conflict]` e não ganham dica repetida.
+- **Menu de botão direito nas abas de repositório**: "Fechar aba" e "Fechar
+  todas as abas" (também pela tecla Menu/Shift+F10). Fechar todas volta para a
+  tela inicial sem tirar nada dos bookmarks; `closeTab` aceita uma lista e
+  carrega o repo seguinte uma vez só.
+- **Tela inicial nova** (`Welcome.tsx`): cards Abrir / Clonar (URL inline) /
+  Criar e lista de repositórios recentes.
+- **Modo do Pull**: `ff-only` (padrão), `rebase --autostash` ou `merge`, em
+  Settings → Sincronização.
+- **Erros de sync com ação**: o toast oferece o próximo passo (Pull com
+  rebase/merge, publicar branch, force-with-lease, configurar credenciais,
+  tentar de novo, resolver conflitos), escolhido por um código estável
+  `[tl:x]` vindo do main (`src/shared/sync-errors.ts`), sem depender do idioma.
 
 ### Changed
 
+- **Dependências**: Electron 44.10.2, React 19.3.1, zustand 5.1, vitest 5.1,
+  simple-git 4.1, chokidar 6 (watcher testado sob o Node 24 do Electron),
+  eslint-plugin-react-hooks 7 e GitHub Actions checkout 7 / setup-node 7 /
+  upload-artifact 7 / action-gh-release 3.
 - O `.deb` e o `.rpm` passam a depender de `git >= 2.40` (antes o `.deb` não
   declarava o git, embora o app não funcione sem ele).
 - **Store do renderer dividido em slices** (plano 10.6): `store.ts` caiu de
@@ -64,26 +82,15 @@ não case com o `package.json`.
   erro original do git) e `no-useless-assignment` (inicializações mortas antes
   de `try`/`if`).
 
-### Added
-
-- **Menu de botão direito nas abas de repositório**: "Fechar aba" e "Fechar
-  todas as abas" (também pela tecla Menu/Shift+F10). Fechar todas volta para a
-  tela inicial sem tirar nada dos bookmarks; `closeTab` aceita uma lista e
-  carrega o repo seguinte uma vez só.
-
-### Added
-
-- **Tela inicial nova** (`Welcome.tsx`): cards Abrir / Clonar (URL inline) /
-  Criar e lista de repositórios recentes.
-- **Modo do Pull**: `ff-only` (padrão), `rebase --autostash` ou `merge`, em
-  Settings → Sincronização.
-- **Erros de sync com ação**: o toast oferece o próximo passo (Pull com
-  rebase/merge, publicar branch, force-with-lease, configurar credenciais,
-  tentar de novo, resolver conflitos), escolhido por um código estável
-  `[tl:x]` vindo do main (`src/shared/sync-errors.ts`), sem depender do idioma.
-
 ### Fixed
 
+- **Toolbar sem barra de rolagem**: em vez de rolar, ela se compacta por
+  container query (abaixo de ~1.350 px os botões de operação viram ícone;
+  abaixo de ~1.010 px todos), com o nome no tooltip.
+- **Aviso de token em texto plano sem falso positivo**: só dispara quando um
+  arquivo do helper `store` (inclusive o `--file=`) tem conteúdo; um helper
+  configurado com arquivo vazio, ou o GitHub autenticado pelo `gh` no
+  chaveiro, não gera aviso.
 - Botões "Publicar branch" (es) e "force-with-lease" (pt) não apareciam: a
   detecção era por regex do texto traduzido.
 - Mensagem "Pull concluído: {x}" sem os números; prefixo de operação repetido
