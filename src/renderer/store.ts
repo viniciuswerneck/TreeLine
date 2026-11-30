@@ -5,7 +5,8 @@ import { applyTheme, loadTheme } from './themes'
 import { applyLang, loadLang, t, type DictKey, type Lang } from './i18n'
 import type { MenuItem } from './menu-types'
 import { SYNC_IDLE, syncFail, usePullPrefs, type SyncState } from './sync-state'
-import { stripErrTag, type PullMode } from '../shared/sync-errors'
+import { type PullMode } from '../shared/sync-errors'
+import { explainGitError } from './git-errors'
 export type { SyncPhase, SyncState } from './sync-state'
 
 export type DialogKind =
@@ -318,24 +319,9 @@ async function fail<T>(p: Promise<T>, set: (e: string | null) => void): Promise<
   }
 }
 
-/** "Error invoking remote method 'x': Error: DETALHE" → "DETALHE" (1 linha). */
+/** Erro cru → orientação no idioma da UI + detalhe (ver `git-errors.ts`). */
 function cleanErr(e: unknown, lang?: Lang): string {
-  const m = stripErrTag(e instanceof Error ? e.message : String(e))
-  const idx = m.lastIndexOf('Error: ')
-  const detail = (idx >= 0 ? m.slice(idx + 'Error: '.length) : m)
-    .split('\n')
-    .map((l) => l.trim())
-    .filter(Boolean)
-    .join(' — ')
-    .slice(0, 500)
-  // 4.6: git hook (pre-commit/pre-push/commit-msg) falhou com exit != 0 — o
-  // diagnóstico nativo só diz "exited with code 1"; mostrar que é o hook e a
-  // saída dele, em vez de um erro cru.
-  if (/hook exited with code|pre-commit|pre-push|commit-msg|\.pre-commit-config|rejected by the hook/i.test(m)) {
-    const hint = t(lang ?? useStore.getState().lang, 'err.hook')
-    return detail ? `${hint} — ${detail}` : hint
-  }
-  return detail
+  return explainGitError(e, lang ?? useStore.getState().lang)
 }
 
 export const useStore = create<TreeLineState>()((set, get) => ({

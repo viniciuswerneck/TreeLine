@@ -9,7 +9,7 @@ const LIMIT = 800
 
 /** Tamanho máximo tolerado por arquivo legado (dívida técnica congelada). */
 const GRANDFATHERED = new Map([
-  ['src/renderer/store.ts', 1730]
+  ['src/renderer/store.ts', 1716]
 ])
 
 const ROOT = 'src'

@@ -5,7 +5,8 @@
 // mensagem com uma tag `[tl:<código>]`; o renderer lê o código, remove a tag e
 // decide quais botões de ação o toast oferece.
 
-export type SyncErrCode = 'auth' | 'divergent' | 'rejected' | 'noUpstream' | 'timeout' | 'conflict'
+/** `handled`: o main já traduziu a mensagem (sem botão; o renderer não repete a dica). */
+export type SyncErrCode = 'auth' | 'divergent' | 'rejected' | 'noUpstream' | 'timeout' | 'conflict' | 'handled'
 
 /** Modo do Pull: `ff-only` (padrão seguro), `rebase` (com autostash) ou `merge`. */
 export type PullMode = 'ff-only' | 'rebase' | 'merge'
@@ -19,7 +20,7 @@ export function asPullMode(v: unknown): PullMode {
 /** Ações que o toast de erro pode oferecer. */
 export type SyncAction = 'pullRebase' | 'pullMerge' | 'pull' | 'pushLease' | 'publish' | 'credentials' | 'retry' | 'resolve'
 
-const CODES: readonly SyncErrCode[] = ['auth', 'divergent', 'rejected', 'noUpstream', 'timeout', 'conflict']
+const CODES: readonly SyncErrCode[] = ['auth', 'divergent', 'rejected', 'noUpstream', 'timeout', 'conflict', 'handled']
 const TAG_RE = /\[tl:([a-zA-Z]+)\]\s*/
 
 export function tagError(code: SyncErrCode, message: string): string {

@@ -68,7 +68,7 @@ export async function gitDirOf(repo: string): Promise<string> {
 export function conflictErr(key: string, e: unknown, lang: UILang): Error {
   const msg = e instanceof Error ? e.message : String(e)
   if (/CONFLICT|conflict|needs merge|failed to merge/i.test(msg)) {
-    return new Error(mx(lang, key, { d: msg.split('\n')[0] as string }))
+    return new Error(tagError('conflict', mx(lang, key, { d: msg.split('\n')[0] as string })), { cause: e })
   }
   return e instanceof Error ? e : new Error(msg)
 }

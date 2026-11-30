@@ -4,6 +4,7 @@ import { join } from 'node:path'
 import { ipcMain } from 'electron'
 import { simpleGit } from './git'
 import { mx, asLang } from '../messages'
+import { tagError } from '../../shared/sync-errors'
 import { enqueue, readOp } from './runner'
 import { assertSafeRef } from './validate'
 import { exists, gitDirOf, unmergedPaths, conflictErr } from './helpers'
@@ -63,7 +64,7 @@ ipcMain.handle('treeline:revertCommit', (_event, repo: string, hash: string, lan
     } catch (e) {
       const msg = e instanceof Error ? e.message : String(e)
       if (/CONFLICT|conflict|needs merge|failed to merge/i.test(msg)) {
-        throw new Error(mx(l, 'revertConflicts', { d: msg.split('\n')[0] as string }), { cause: e })
+        throw new Error(tagError('conflict', mx(l, 'revertConflicts', { d: msg.split('\n')[0] as string })), { cause: e })
       }
       throw e instanceof Error ? e : new Error(msg)
     }

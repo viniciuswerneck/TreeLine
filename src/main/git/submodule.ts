@@ -3,6 +3,7 @@
 import { ipcMain } from 'electron'
 import { simpleGit } from './git'
 import { mx, asLang } from '../messages'
+import { tagError } from '../../shared/sync-errors'
 import { enqueue, readOp } from './runner'
 
 ipcMain.handle('treeline:getSubmodules', (_event, repo: string) =>
@@ -34,7 +35,7 @@ ipcMain.handle('treeline:updateSubmodules', (_event, repo: string, lang?: unknow
       await simpleGit(repo).raw(['submodule', 'update', '--init', '--recursive'])
     } catch (e) {
       const msg = e instanceof Error ? e.message : String(e)
-      throw new Error(mx(asLang(lang), 'submoduleFail', { d: msg.split('\n')[0] as string }), { cause: e })
+      throw new Error(tagError('handled', mx(asLang(lang), 'submoduleFail', { d: msg.split('\n')[0] as string })), { cause: e })
     }
   })
 )

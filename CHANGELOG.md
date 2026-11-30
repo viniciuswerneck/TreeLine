@@ -10,6 +10,17 @@ não case com o `package.json`.
 
 ## [Unreleased]
 
+### Added
+
+- **Erros do git com próximo passo em todas as operações** (branch, merge,
+  commit, rebase, cherry-pick, revert, stash, tag…): `src/renderer/git-errors.ts`
+  reconhece ~17 mensagens comuns (index.lock, identidade não configurada,
+  alterações que seriam sobrescritas, conflito, branch não mergeado, nome já
+  usado, worktree ocupada, histórias sem relação, detached HEAD, sem upstream,
+  ref inexistente, rede, chave SSH) e mostra a orientação no idioma da UI antes
+  do detalhe original. Mensagens já traduzidas pelo main vêm com a tag
+  `[tl:handled]`/`[tl:conflict]` e não ganham dica repetida.
+
 ### Changed
 
 - **ESLint 10**: `eslint` e `@eslint/js` atualizados juntos para a v10 (o PR
