@@ -588,7 +588,13 @@ const DetailsPanel = forwardRef<HTMLTextAreaElement>(function DetailsPanel(_, co
             </div>
           ))}
           {unstaged.length === 0 && untracked.length === 0 && (
-            <div className="file-empty">{tr('det.noUnstaged')}</div>
+            <div className="file-empty">
+              {q
+                ? tr('det.noUnstaged')
+                : allStaged.length > 0
+                  ? tr('det.emptyAllStaged')
+                  : tr('det.emptyClean')}
+            </div>
           )}
         </div>
         <div className={`file-col ${expandedClass('staged')}`}>
@@ -624,7 +630,11 @@ const DetailsPanel = forwardRef<HTMLTextAreaElement>(function DetailsPanel(_, co
               onUnstage={() => void selectFile({ path: f.path, staged: true }).then(() => unstageSelected())}
             />
           ))}
-          {staged.length === 0 && <div className="file-empty">{tr('det.noStaged')}</div>}
+          {staged.length === 0 && (
+            <div className="file-empty">
+              {!q && allUnstaged.length + allUntracked.length > 0 ? tr('det.emptyNeedStage') : tr('det.noStaged')}
+            </div>
+          )}
         </div>
         <div
           className={`diff-pane ${pairOpen ? 'expandable expanded pair-diff' : expandedClass('diff')}`}

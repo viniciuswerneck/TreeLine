@@ -98,7 +98,7 @@ export default function Toolbar({ onCommitFocus }: { onCommitFocus: () => void }
           title={stagedCount > 0 ? tr('toolbar.commitStaged') : tr('toolbar.commitEmpty')}
           primary={stagedCount > 0 && !busy}
           attention={(stagedCount > 0) || (toStageCount > 0)}
-          disabled={busy}
+          disabled={!ready}
           count={stagedCount > 0 ? stagedCount : (toStageCount > 0 ? toStageCount : 0)}
           onClick={onCommitFocus}
         >
@@ -117,7 +117,7 @@ export default function Toolbar({ onCommitFocus }: { onCommitFocus: () => void }
             title={ahead > 0 ? tr('toolbar.pushAhead', { n: ahead }) : tr('toolbar.pushTo')}
             primary={ahead > 0 && !busy}
             attention={ahead > 0}
-            disabled={busy}
+            disabled={!ready}
             count={ahead}
             onClick={() => void doPush()}
           >
@@ -126,7 +126,7 @@ export default function Toolbar({ onCommitFocus }: { onCommitFocus: () => void }
         </span>
         <ActionButton
           title={tr('toolbar.pullFrom')}
-          disabled={busy}
+          disabled={!ready}
           onClick={() => void doPull()}
           primary={behind > 0 && !busy}
           attention={behind > 0}
@@ -134,7 +134,7 @@ export default function Toolbar({ onCommitFocus }: { onCommitFocus: () => void }
         >
           <Download size={16} /> {sync.op === 'pull' && busy ? '…' : tr('toolbar.pull')}
         </ActionButton>
-        <ActionButton title={tr('toolbar.fetchFrom')} disabled={busy} onClick={() => void doFetch()}>
+        <ActionButton title={tr('toolbar.fetchFrom')} disabled={!ready} onClick={() => void doFetch()}>
           <RefreshCw size={16} /> {sync.op === 'fetch' && busy ? '…' : loading ? '…' : tr('toolbar.fetch')}
         </ActionButton>
       </div>

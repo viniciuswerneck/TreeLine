@@ -12,6 +12,11 @@ não case com o `package.json`.
 
 ### Added
 
+- **Estados vazios com próximo passo**: File Status explica o que fazer
+  ("Nada em stage ainda — marque arquivos ou use Stage All", "Tudo em stage —
+  escreva a mensagem e faça Commit (Ctrl+Enter)", "Working tree limpa") e o
+  histórico vazio com alterações orienta o primeiro commit. Commit, Push, Pull
+  e Fetch ficam desabilitados na tela inicial (sem repo aberto).
 - **Verificação do ambiente na primeira execução**: a tela inicial lista git
   (>= 2.40), autor dos commits, credential helper e ssh-agent, com ✓/! e botão
   para corrigir; com repo aberto, um banner dispensável avisa só o que importa

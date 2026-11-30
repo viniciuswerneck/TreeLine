@@ -473,7 +473,7 @@ export default function HistoryGraph() {
               }}
             />
             <h1>{filter ? tr('hist.noMatch') : tr('hist.empty')}</h1>
-            <p className="muted">{filter ? tr('hist.noMatchHint') : tr('hist.emptyHint')}</p>
+            <p className="muted">{filter ? tr('hist.noMatchHint') : dirtyCount > 0 ? tr('hist.emptyHintDirty') : tr('hist.emptyHint')}</p>
           </div>
         )}
         {win[0] > 0 && <div style={{ height: win[0] * ROW_H }} />}
