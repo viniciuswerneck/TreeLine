@@ -10,6 +10,16 @@ não case com o `package.json`.
 
 ## [Unreleased]
 
+### Changed
+
+- **ESLint 10**: `eslint` e `@eslint/js` atualizados juntos para a v10 (o PR
+  do dependabot só com `@eslint/js` 10 falhava no `npm ci` por peer
+  dependency). As duas regras novas do `recommended` foram atendidas no código
+  em vez de desligadas: `preserve-caught-error` (erros traduzidos em
+  `branch.ts`, `revert.ts` e `submodule.ts` agora carregam `{ cause }` com o
+  erro original do git) e `no-useless-assignment` (inicializações mortas antes
+  de `try`/`if`).
+
 ### Added
 
 - **Menu de botão direito nas abas de repositório**: "Fechar aba" e "Fechar

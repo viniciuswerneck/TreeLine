@@ -88,7 +88,7 @@ ipcMain.handle('treeline:getCredentialHelper', () =>
       }
     }
     const [globalH, systemH] = await Promise.all([readScope('--global'), readScope('--system')])
-    let libsecretAvailable = false
+    let libsecretAvailable: boolean
     try {
       const execPath = (await simpleGit().raw(['--exec-path'])).trim()
       await fs.access(join(execPath, 'git-credential-libsecret'))

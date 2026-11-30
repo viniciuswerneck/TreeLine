@@ -21,7 +21,7 @@ export default function TabBar() {
   // Tabs navegáveis por teclado (padrão WAI-ARIA): roving tabindex + setas.
   const tabKeyDown = (e: React.KeyboardEvent, t: string): void => {
     const i = openTabs.indexOf(t)
-    let j = -1
+    let j: number
     if (e.key === 'ArrowRight') j = (i + 1) % openTabs.length
     else if (e.key === 'ArrowLeft') j = (i - 1 + openTabs.length) % openTabs.length
     else if (e.key === 'Home') j = 0

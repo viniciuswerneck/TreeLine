@@ -44,7 +44,7 @@ export async function backupDiscard(repo: string, file: string, staged: boolean)
 ipcMain.handle('treeline:listBackups', (_event, repo: string) =>
   readOp(async (): Promise<import('../../shared/types').BackupInfo[]> => {
     const dir = join(await gitDirOf(repo), 'treeline-backups')
-    let files: string[] = []
+    let files: string[]
     try {
       files = (await fs.readdir(dir)).filter((f) => f.endsWith('.bundle'))
     } catch {

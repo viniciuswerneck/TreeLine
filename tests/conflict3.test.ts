@@ -96,7 +96,7 @@ function fixture(file: string, base: string, ours: string, theirs: string): Fixt
       return { sha: sha as string, stage: Number(stage) }
     })
   const pick = (stage: number): string | null => entries.find((x) => x.stage === stage)?.sha ?? null
-  let worktree = ''
+  let worktree: string
   try {
     worktree = run('cat', [join(repo, file)], { encoding: 'utf-8' })
   } catch {

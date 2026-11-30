@@ -8,7 +8,7 @@ import { enqueue, readOp } from './runner'
 ipcMain.handle('treeline:getSubmodules', (_event, repo: string) =>
   // READ: fora da fila de escrita.
   readOp(async (): Promise<import('../../shared/types').SubmoduleInfo[]> => {
-    let raw = ''
+    let raw: string
     try {
       // --recursive: sub-submódulos (inner/deep) também aparecem na lista.
       raw = await simpleGit(repo).raw(['submodule', 'status', '--recursive'])
@@ -34,7 +34,7 @@ ipcMain.handle('treeline:updateSubmodules', (_event, repo: string, lang?: unknow
       await simpleGit(repo).raw(['submodule', 'update', '--init', '--recursive'])
     } catch (e) {
       const msg = e instanceof Error ? e.message : String(e)
-      throw new Error(mx(asLang(lang), 'submoduleFail', { d: msg.split('\n')[0] as string }))
+      throw new Error(mx(asLang(lang), 'submoduleFail', { d: msg.split('\n')[0] as string }), { cause: e })
     }
   })
 )

@@ -142,9 +142,9 @@ export function parseGrep(stdout: string, ref?: string): GrepHit[] {
       line0 = line0.slice(prefix.length)
     }
     const parts = line0.split('\0')
-    let path = ''
-    let lineStr = ''
-    let text = ''
+    let path: string
+    let lineStr: string
+    let text: string
     if (parts.length >= 3) {
       path = parts[0] ?? ''
       lineStr = parts[1] ?? ''

@@ -45,7 +45,7 @@ ipcMain.handle('treeline:abortRevert', (_event, repo: string, lang?: unknown) =>
     } catch (e) {
       const msg = e instanceof Error ? e.message : String(e)
       if (/no .* in progress|revert failed/i.test(msg)) {
-        throw new Error(mx(asLang(lang), 'revertNothing'))
+        throw new Error(mx(asLang(lang), 'revertNothing'), { cause: e })
       }
       throw e instanceof Error ? e : new Error(msg)
     }
@@ -63,7 +63,7 @@ ipcMain.handle('treeline:revertCommit', (_event, repo: string, hash: string, lan
     } catch (e) {
       const msg = e instanceof Error ? e.message : String(e)
       if (/CONFLICT|conflict|needs merge|failed to merge/i.test(msg)) {
-        throw new Error(mx(l, 'revertConflicts', { d: msg.split('\n')[0] as string }))
+        throw new Error(mx(l, 'revertConflicts', { d: msg.split('\n')[0] as string }), { cause: e })
       }
       throw e instanceof Error ? e : new Error(msg)
     }

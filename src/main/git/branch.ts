@@ -29,7 +29,7 @@ ipcMain.handle('treeline:checkoutBranch', (_event, repo: string, name: string, l
     } catch (e) {
       const msg = e instanceof Error ? e.message : String(e)
       if (/local changes|would be overwritten|needs merge|unstaged changes/i.test(msg)) {
-        throw new Error(mx(l, 'checkoutDirty', { d: msg.split('\n')[0] as string }))
+        throw new Error(mx(l, 'checkoutDirty', { d: msg.split('\n')[0] as string }), { cause: e })
       }
       throw e instanceof Error ? e : new Error(msg)
     }
@@ -64,7 +64,7 @@ ipcMain.handle('treeline:checkoutTag', (_event, repo: string, tag: string, lang?
     } catch (e) {
       const msg = e instanceof Error ? e.message : String(e)
       if (/local changes|would be overwritten|needs merge|unstaged changes/i.test(msg)) {
-        throw new Error(mx(l, 'checkoutDirty', { d: msg.split('\n')[0] as string }))
+        throw new Error(mx(l, 'checkoutDirty', { d: msg.split('\n')[0] as string }), { cause: e })
       }
       throw e instanceof Error ? e : new Error(msg)
     }

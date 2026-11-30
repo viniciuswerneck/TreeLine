@@ -30,7 +30,7 @@ import type { ConflictFile, ConflictOp, ConflictSide, ConflictStages } from '../
  * o comando não terminou o trabalho.
  */
 export async function runContinue(repo: string, args: string[], l: UILang, conflictKey: string): Promise<void> {
-  let out = ''
+  let out: string
   try {
     out = (await simpleGit(repo).raw(args)).trim()
   } catch (e) {
