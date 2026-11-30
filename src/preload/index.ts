@@ -90,6 +90,7 @@ const api: TreeLineAPI = {
   setLang: (lang: string) => ipcRenderer.invoke('treeline:setLang', lang),
   getEffectiveIdentity: (repo: string) => ipcRenderer.invoke('treeline:getEffectiveIdentity', repo),
   getCredentialHelper: () => ipcRenderer.invoke('treeline:getCredentialHelper'),
+  setupCheck: () => ipcRenderer.invoke('treeline:setupCheck'),
   setCredentialHelper: (helper: string, lang?: string) => ipcRenderer.invoke('treeline:setCredentialHelper', helper, lang),
   setRepoIdentity: (repo: string, id: { name: string; email: string }, lang?: string) =>
     ipcRenderer.invoke('treeline:setRepoIdentity', repo, id, lang),

@@ -12,6 +12,14 @@ não case com o `package.json`.
 
 ### Added
 
+- **Verificação do ambiente na primeira execução**: a tela inicial lista git
+  (>= 2.40), autor dos commits, credential helper e ssh-agent, com ✓/! e botão
+  para corrigir; com repo aberto, um banner dispensável avisa só o que importa
+  (autor não configurado, senha/token em texto plano). Settings → Credenciais
+  mostra o passo a passo para sair do helper `store` (chaveiro, revogar o
+  token antigo, salvar o novo via Terminal, apagar `~/.git-credentials`).
+  IPC `treeline:setupCheck` só lê o ambiente: de `~/.git-credentials` checa
+  apenas se existe, do ssh-agent só o exit code de `ssh-add -l`.
 - **Atalhos visíveis**: tela "Atalhos de teclado" (`Ctrl+/`, botão de teclado
   na toolbar e entrada na paleta) com o mapa atual, inclusive remapeamentos;
   a paleta `Ctrl+K` mostra o atalho de cada comando, ganha "Ir para arquivo",

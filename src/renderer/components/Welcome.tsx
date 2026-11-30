@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { CloudDownload, FolderGit2, FolderOpen, FolderPlus, GitBranch } from 'lucide-react'
 import { useStore } from '../store'
 import AiSuggestion from './AiSuggestion'
+import SetupChecklist from './SetupChecklist'
 
 const MAX_RECENT = 8
 
@@ -102,6 +103,7 @@ export default function Welcome() {
           </ul>
         </div>
       )}
+      <SetupChecklist variant="full" />
       <AiSuggestion />
     </div>
   )

@@ -531,6 +531,8 @@ export interface TreeLineAPI {
   setIdentity(id: GitIdentity, lang?: string): Promise<void>
   getEffectiveIdentity(repo: string): Promise<EffectiveIdentity>
   getCredentialHelper(): Promise<CredentialHelperInfo>
+  /** Checklist da primeira execução (git, identidade, credenciais, ssh-agent). */
+  setupCheck(): Promise<import('./setup').SetupCheck>
   setCredentialHelper(helper: '' | 'libsecret' | 'cache', lang?: string): Promise<void>
   setRepoIdentity(repo: string, id: GitIdentity, lang?: string): Promise<void>
   setLang(lang: string): Promise<void>

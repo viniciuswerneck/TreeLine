@@ -24,6 +24,7 @@ import RemotesDialog from './components/RemotesDialog'
 import LfsDialog from './components/LfsDialog'
 import ResetDialog from './components/ResetDialog'
 import SettingsDialog from './components/SettingsDialog'
+import SetupChecklist from './components/SetupChecklist'
 import ShortcutsDialog from './components/ShortcutsDialog'
 import Sidebar from './components/Sidebar'
 import StashDialog from './components/StashDialog'
@@ -203,6 +204,7 @@ export default function App() {
         setTimeout(() => commitRef.current?.focus(), 80)
       }} />
       <TabBar />
+      <SetupChecklist variant="banner" />
       <div className="body">
         <Sidebar />
         <div className="main">

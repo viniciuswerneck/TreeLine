@@ -1781,3 +1781,30 @@ kbd {
 .keys-table td { padding: 6px 4px; border-bottom: 1px solid var(--border-line); }
 .keys-table td:last-child { text-align: right; }
 .keys-foot { display: flex; justify-content: flex-end; margin-top: 12px; }
+
+/* ---- Checklist do ambiente (tela inicial + banner) ---- */
+.setup-check { margin-top: 22px; text-align: left; }
+.setup-check ul { list-style: none; margin: 6px 0 0; padding: 0; display: flex; flex-direction: column; gap: 2px; }
+.setup-row { display: flex; align-items: flex-start; gap: 10px; padding: 7px 8px; border-radius: 6px; }
+.setup-row:hover { background: var(--bg-hover); }
+.setup-row > svg { flex: none; margin-top: 2px; }
+.setup-row-body { display: flex; flex-direction: column; gap: 1px; flex: 1; min-width: 0; font-size: 12.5px; }
+.setup-row-body .muted { font-size: 11.5px; overflow-wrap: anywhere; }
+.setup-row .mini-btn { margin-left: 0; flex: none; align-self: center; }
+.setup-ok { color: #46a758; }
+.setup-warn { color: #e5a00d; }
+.setup-info { color: var(--text-2); }
+.setup-banner {
+  display: flex; align-items: center; gap: 10px; padding: 7px 12px;
+  background: color-mix(in srgb, #e5a00d 12%, var(--bg-panel)); color: var(--text-1);
+  border-bottom: 1px solid var(--border-line); font-size: 12.5px;
+}
+.setup-banner > svg { flex: none; }
+.setup-banner-body { display: flex; flex-direction: column; gap: 2px; flex: 1; min-width: 0; }
+.setup-banner .mini-btn { margin-left: 0; flex: none; }
+.setup-store-warn {
+  margin-top: 8px; padding: 8px 10px; font-size: 11.5px; line-height: 1.45;
+  border: 1px solid color-mix(in srgb, #e5a00d 45%, var(--border-line)); border-radius: 6px;
+  background: color-mix(in srgb, #e5a00d 8%, var(--bg-panel));
+}
+.setup-store-warn ol { margin: 4px 0 0; padding-left: 18px; }

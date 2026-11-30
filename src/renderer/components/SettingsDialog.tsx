@@ -7,6 +7,7 @@ import { THEMES } from '../themes'
 import { useAiStore } from '../ai-store'
 import { usePullPrefs } from '../sync-state'
 import { asPullMode } from '../../shared/sync-errors'
+import { usesPlainStore } from '../../shared/setup'
 import { SHORTCUT_DEFAULTS, SHORTCUT_LABELS, eventShortcut, findShortcutConflicts, formatShortcut, isCustomShortcut, type ShortcutAction } from '../shortcuts'
 
 
@@ -374,6 +375,17 @@ export default function SettingsDialog() {
             </p>
             {credHelper && !credHelper.libsecretAvailable && (
               <p className="muted" style={{ fontSize: '11px' }}>{tr('settings.credUnavailable')}</p>
+            )}
+            {credHelper && usesPlainStore(credHelper.current) && (
+              <div className="setup-store-warn" role="alert">
+                <strong>{tr('setup.plainStore.short')}</strong>
+                <ol>
+                  <li>{tr('setup.step1')}</li>
+                  <li>{tr('setup.step2')}</li>
+                  <li>{tr('setup.step3')}</li>
+                  <li>{tr('setup.step4')}</li>
+                </ol>
+              </div>
             )}
           </div>
           <div className="two-col-col">
