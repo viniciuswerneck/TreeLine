@@ -2,7 +2,7 @@ import { Cloud, GitBranch, RefreshCw, Search, Tag } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { formatDateTime } from '../lib/date'
 import type { Lang } from '../i18n'
-import { layoutGraph, topTouches, bottomTouches, laneContinuesDown, type LaneCommit } from '../lib/graph'
+import { layoutGraph, topTouches, bottomTouches, type LaneCommit } from '../lib/graph'
 import { formatShortcut } from '../shortcuts'
 import { dialogOps, useStore } from '../store'
 import BranchCombo from './BranchCombo'
@@ -94,8 +94,7 @@ export function RefBadge({ name }: { name: string }) {
 function GraphCell({ commit, maxLane, above, below }: { commit: LaneCommit; maxLane: number; above: number[]; below: number[] }) {
   const cy = ROW_H / 2
   const color = laneColor(commit.lane)
-  // `close`: a lane acaba no dot (o 1º pai está em outro trilho).
-  const continuesDown = laneContinuesDown(commit)
+  const continuesDown = commit.parents.length > 0
 
   return (
     <svg className="graph-svg" width={(maxLane + 1) * LANE_W} height={ROW_H} aria-hidden="true">
@@ -119,14 +118,13 @@ function GraphCell({ commit, maxLane, above, below }: { commit: LaneCommit; maxL
         <line x1={cx(commit.lane)} y1={cy} x2={cx(commit.lane)} y2={ROW_H} stroke={color} strokeWidth={2} strokeLinecap="round" opacity={0.85} />
       )}
       {commit.forks.map((f, i) =>
-        f.kind === 'split' || f.kind === 'close' ? (
-          // split/close: curva sai do dot p/ baixo — só se a lane chega na linha de baixo.
-          // split pinta com a cor da lane de destino; close, com a do branch que acaba aqui.
+        f.kind === 'split' ? (
+          // split: curva sai do dot p/ baixo — só se a lane chega na linha de baixo
           !below.includes(f.to) ? null : (
             <path
               key={`f${i}`}
               d={`M ${cx(f.from)},${cy} C ${cx(f.from)},${cy + 9} ${cx(f.to)},${ROW_H - 9} ${cx(f.to)},${ROW_H}`}
-              stroke={laneColor(f.kind === 'close' ? f.from : f.to)}
+              stroke={laneColor(f.to)}
               strokeWidth={2}
               strokeLinecap="round"
               fill="none"

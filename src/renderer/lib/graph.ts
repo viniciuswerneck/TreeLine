@@ -8,12 +8,10 @@ export interface GraphFork {
   /**
    * split: curva sai DO dot para baixo até a lane `to` (merge abrindo lane
    *   nova, ou 2º pai que já tem lane) — cor da lane `to`.
-   * join: steal — curva ENTRA no dot vindo de cima — cor da lane `from`.
-   * close: o 1º pai já está reservado em outra lane (ex.: tips irmãs do
-   *   dependabot saindo do mesmo commit): a lane própria ACABA no dot e a
-   *   curva desce até o trilho `to`, que leva direto ao pai — cor de `from`.
+   * join: curva ENTRA no dot vindo de cima — cor da lane `from`. Usada no
+   *   steal e no pai que recebe colunas de tips irmãs (estilo SourceTree).
    */
-  kind: 'split' | 'join' | 'close'
+  kind: 'split' | 'join'
 }
 
 export interface LaneCommit extends CommitInfo {
@@ -43,9 +41,12 @@ export interface LaneCommit extends CommitInfo {
  *    (steal): a lane do outro fecha ali, com join desenhado entrando no
  *    dot por cima, e o trilho lateral NÃO passa disso — igual ao GitGraph.
  * 4. Curvas: split sai do dot para baixo (cor da lane nova); join entra no
- *    dot vindo de cima (cor da lane do branch); close desce do dot até o
- *    trilho que já leva ao 1º pai e a lane própria termina no dot.
- *    Divergência sem merge NÃO desenha curva no holder — o trilho só passa reto.
+ *    dot vindo de cima (cor da lane do branch). Divergência sem merge NÃO
+ *    desenha curva no holder — o trilho só passa reto.
+ * 5. Tips irmãs (vários filhos do mesmo pai, ex.: PRs do dependabot): cada
+ *    uma mantém COLUNA PRÓPRIA até a linha do pai e entra no dot dele por
+ *    cima (estilo SourceTree). Nunca dividem coluna — isso as desenharia
+ *    como uma corrente de commits que não existe.
  */
 export function layoutGraph(commits: CommitInfo[]): LaneCommit[] {
   const byHash = new Map<string, CommitInfo>()
@@ -82,12 +83,18 @@ export function layoutGraph(commits: CommitInfo[]): LaneCommit[] {
   const P = (h: string): number => prio.get(h) ?? Number.MAX_SAFE_INTEGER
 
   const laneOf = new Map<string, number>()
+  /** Colunas extras que descem até o pai (tips irmãs): fecham com join no pai. */
+  const extraLanes = new Map<string, number[]>()
   const holder = new Map<string, { lane: number; row: number; prio: number }>()
   const free: number[] = []
   let next = 0
+  // Reaproveita a lane livre MAIS À ESQUERDA: colunas de tips irmãs ficam em
+  // ordem (1, 2, 3…) e o grafo não "salta" para a direita.
   const take = (): number => {
-    if (free.length > 0) return free.pop() as number
-    return next++
+    if (free.length === 0) return next++
+    let k = 0
+    for (let j = 1; j < free.length; j++) if ((free[j] as number) < (free[k] as number)) k = j
+    return free.splice(k, 1)[0] as number
   }
 
   interface Interval {
@@ -113,6 +120,20 @@ export function layoutGraph(commits: CommitInfo[]): LaneCommit[] {
     }
 
     const forks: GraphFork[] = []
+    // Colunas de tips irmãs chegam aqui: entram no dot por cima e liberam.
+    const extras = extraLanes.get(c.hash)
+    if (extras) {
+      extraLanes.delete(c.hash)
+      for (const x of extras) {
+        const iv = openInterval.get(`${c.hash}#${x}`)
+        if (iv) {
+          iv.to = row
+          openInterval.delete(`${c.hash}#${x}`)
+        }
+        forks.push({ from: x, to: lane as number, kind: 'join' })
+        free.push(x)
+      }
+    }
     c.parents.forEach((p, i) => {
       const existing = laneOf.get(p)
       if (existing === undefined) {
@@ -138,13 +159,19 @@ export function layoutGraph(commits: CommitInfo[]): LaneCommit[] {
           openInterval.set(p, niv)
           forks.push({ from: h.lane, to: lane as number, kind: 'join' })
           free.push(h.lane)
+        } else if (i === 0) {
+          // 1º pai já tem trilho em outra lane (tip irmã): a coluna própria
+          // desce reta até a linha do pai e entra nele por cima (join lá).
+          const list = extraLanes.get(p) ?? []
+          list.push(lane as number)
+          extraLanes.set(p, list)
+          const iv: Interval = { lane: lane as number, from: row, to: Number.MAX_SAFE_INTEGER }
+          intervals.push(iv)
+          openInterval.set(`${p}#${lane as number}`, iv)
         } else {
-          // O pai já tem trilho em `existing` e o próximo dot desse trilho É
-          // o pai: a curva sai deste dot PARA BAIXO e entra no trilho. Antes
-          // era 'join' (por cima), o que ligava tips irmãs numa corrente falsa.
-          // 1º pai: a lane própria acaba aqui (close). Demais: linha de merge.
-          forks.push({ from: lane as number, to: existing, kind: i === 0 ? 'close' : 'split' })
-          if (i === 0) free.push(lane as number)
+          // 2º pai de merge que já tem trilho: o próximo dot desse trilho É o
+          // pai, então a linha de merge sai do dot para baixo e entra nele.
+          forks.push({ from: lane as number, to: existing, kind: 'split' })
         }
       }
     })
@@ -185,19 +212,12 @@ export function topTouches(r: LaneCommit): number[] {
   return [...s]
 }
 
-/** true quando a lane própria continua abaixo do dot (há 1º pai e ele não foi
- * entregue a outro trilho via `close`). */
-export function laneContinuesDown(r: LaneCommit): boolean {
-  return r.parents.length > 0 && !r.forks.some((f) => f.kind === 'close')
-}
-
 /**
- * Lanes que tocam a borda de BAIXO da linha: through + própria (se continua)
- * + `to` dos splits/closes.
+ * Lanes que tocam a borda de BAIXO da linha: through + própria + to dos splits.
  */
 export function bottomTouches(r: LaneCommit): number[] {
   const s = new Set<number>(r.through)
-  if (laneContinuesDown(r)) s.add(r.lane)
-  for (const f of r.forks) if (f.kind === 'split' || f.kind === 'close') s.add(f.to)
+  s.add(r.lane)
+  for (const f of r.forks) if (f.kind === 'split') s.add(f.to)
   return [...s]
 }

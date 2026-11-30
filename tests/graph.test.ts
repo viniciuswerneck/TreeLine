@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { CommitInfo } from '../src/shared/types'
-import { bottomTouches, layoutGraph } from '../src/renderer/lib/graph'
+import { bottomTouches, layoutGraph, type LaneCommit } from '../src/renderer/lib/graph'
 
 function c(hash: string, parents: string[] = [], refs: string[] = []): CommitInfo {
   return { hash, parents, author: 'T', date: '2026-01-01', message: hash, refs }
@@ -66,7 +66,7 @@ describe('layoutGraph', () => {
     expect(joins.length).toBeGreaterThan(0)
   })
 
-  it('tips irmãs (dependabot) não viram corrente: cada uma desce para a lane do pai', () => {
+  it('tips irmãs (dependabot): cada uma tem coluna própria até o pai (estilo SourceTree)', () => {
     // HEAD e 3 branches saem do mesmo pai `base` (já reservado pela spine).
     const rows = layoutGraph([
       c('head', ['base'], ['HEAD', 'main']),
@@ -75,14 +75,32 @@ describe('layoutGraph', () => {
       c('d3', ['base'], ['origin/d3']),
       c('base')
     ])
-    for (const r of rows.slice(1, 4)) {
-      expect(r.lane).toBe(1)
-      // Curva sai do dot PARA BAIXO até o trilho que leva ao pai…
-      expect(r.forks).toEqual([{ from: 1, to: 0, kind: 'close' }])
-      // …e a lane rosa não continua para a linha de baixo (sem elo d1→d2).
-      expect(bottomTouches(r)).not.toContain(1)
-      expect(bottomTouches(r)).toContain(0)
-    }
+    const [head, d1, d2, d3, base] = rows
+    expect(head?.lane).toBe(0)
+    // Lanes distintas: nenhuma tip continua na coluna de outra (sem corrente falsa).
+    const lanes = [d1, d2, d3].map((r) => r?.lane)
+    expect(new Set(lanes).size).toBe(3)
+    expect(lanes).not.toContain(0)
+    // Tips não desenham curva na própria linha: a coluna desce reta…
+    for (const r of [d1, d2, d3]) expect(r?.forks).toEqual([])
+    expect(bottomTouches(d1 as LaneCommit)).toContain(d1?.lane)
+    expect(d3?.through).toEqual(expect.arrayContaining([0, d1?.lane, d2?.lane]))
+    // …e entra no dot do pai por cima.
+    expect(base?.lane).toBe(0)
+    expect(base?.forks).toEqual(lanes.map((l) => ({ from: l, to: 0, kind: 'join' })))
+    expect(base?.through).toEqual([])
+  })
+
+  it('lanes das tips são liberadas no pai e reaproveitadas abaixo', () => {
+    const rows = layoutGraph([
+      c('head', ['base'], ['HEAD', 'main']),
+      c('d1', ['base']),
+      c('base', ['root']),
+      c('x', ['root']),
+      c('root')
+    ])
+    expect(rows[1]?.lane).toBe(1)
+    expect(rows[3]?.lane).toBe(1) // reaproveita a coluna liberada em `base`
   })
 
   it('merge cujo 2º pai já tem lane desenha a curva para baixo (não por cima)', () => {
