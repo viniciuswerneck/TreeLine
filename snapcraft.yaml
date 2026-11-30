@@ -61,7 +61,7 @@ parts:
     # `nil` = não compila nada, só empacota o build que o electron-builder
     # já produz. O mesmo padrão do manifesto Flatpak (build/flatpak/).
     plugin: nil
-    source-type: dir
+    source-type: local
     source: dist/linux-unpacked
 
     override-build: |
