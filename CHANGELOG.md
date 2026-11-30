@@ -10,8 +10,23 @@ não case com o `package.json`.
 
 ## [Unreleased]
 
+### Added
+
+- **Tela inicial nova** (`Welcome.tsx`): cards Abrir / Clonar (URL inline) /
+  Criar e lista de repositórios recentes.
+- **Modo do Pull**: `ff-only` (padrão), `rebase --autostash` ou `merge`, em
+  Settings → Sincronização.
+- **Erros de sync com ação**: o toast oferece o próximo passo (Pull com
+  rebase/merge, publicar branch, force-with-lease, configurar credenciais,
+  tentar de novo, resolver conflitos), escolhido por um código estável
+  `[tl:x]` vindo do main (`src/shared/sync-errors.ts`), sem depender do idioma.
+
 ### Fixed
 
+- Botões "Publicar branch" (es) e "force-with-lease" (pt) não apareciam: a
+  detecção era por regex do texto traduzido.
+- Mensagem "Pull concluído: {x}" sem os números; prefixo de operação repetido
+  no toast; detalhe do erro mostrava `hint:`/`To <url>` em vez da causa.
 - **Grafo: branches irmãos não viram mais uma "corrente" falsa**. Vários
   branches saindo do mesmo commit (ex.: os PRs do dependabot) eram desenhados
   na mesma lane ligados um ao outro, com um arco por commit, como se um fosse

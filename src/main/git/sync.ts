@@ -7,6 +7,7 @@ import { mx, asLang } from '../messages'
 import { enqueue, runGitCancellable, syncControllers, syncKey } from './runner'
 import { assertSafeRef } from './validate'
 import { friendlySyncError } from './helpers'
+import { asPullMode, tagError } from '../../shared/sync-errors'
 
 /** Nome simbólico do upstream (ex: "origin/main") ou '' sem tracking. */
 async function upstreamName(repo: string): Promise<string> {
@@ -72,7 +73,7 @@ ipcMain.handle('treeline:push', (_event, repo: string, lang?: unknown) =>
       } catch {
         /* segue */
       }
-      throw new Error(mx(l, 'noUpstream', { b: cur }))
+      throw new Error(tagError('noUpstream', mx(l, 'noUpstream', { b: cur })))
     }
     const upBranch = up.slice(up.indexOf('/') + 1)
     if (!upBranch || upBranch.startsWith('-')) throw new Error(mx(l, 'noUpstream', { b: up }))
@@ -97,13 +98,36 @@ ipcMain.handle('treeline:push', (_event, repo: string, lang?: unknown) =>
   })
 )
 
-ipcMain.handle('treeline:pull', (_event, repo: string, lang?: unknown) =>
+/** Argumentos do `git pull` por modo. `ff-only` é o padrão seguro (divergência
+ * vira erro com botões no toast); `rebase` usa `--autostash` para não exigir
+ * working tree limpa; `merge` força `--no-rebase` (ignora `pull.rebase`). */
+export function pullArgs(mode: unknown): string[] {
+  switch (asPullMode(mode)) {
+    case 'rebase':
+      return ['pull', '--rebase', '--autostash']
+    case 'merge':
+      return ['pull', '--no-rebase', '--no-edit']
+    default:
+      return ['pull', '--ff-only']
+  }
+}
+
+ipcMain.handle('treeline:pull', (_event, repo: string, lang?: unknown, mode?: unknown) =>
   enqueue(repo, async (): Promise<import('../../shared/types').SyncResult> => {
     const l = asLang(lang)
     const before = await refHash(repo, 'HEAD')
+    const up = await upstreamName(repo)
+    if (!up) {
+      let cur = 'HEAD'
+      try {
+        cur = (await simpleGit(repo).revparse(['--abbrev-ref', 'HEAD'])).trim()
+      } catch {
+        /* segue */
+      }
+      throw new Error(tagError('noUpstream', mx(l, 'noUpstream', { b: cur })))
+    }
     try {
-      // ff-only por segurança: divergência vira erro legível em vez de merge surpresa.
-      await runGitCancellable(repo, 'Pull', ['pull', '--ff-only'], l)
+      await runGitCancellable(repo, 'Pull', pullArgs(mode), l)
     } catch (e) {
       throw friendlySyncError('Pull', e, l)
     }

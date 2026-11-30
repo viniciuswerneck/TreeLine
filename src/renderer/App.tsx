@@ -1,7 +1,5 @@
 import { useEffect, useRef } from 'react'
-import { GitBranch } from 'lucide-react'
 import AboutDialog from './components/AboutDialog'
-import AiSuggestion from './components/AiSuggestion'
 import AiAssistDialog from './components/AiAssistDialog'
 import AssistantPanel from './components/AssistantPanel'
 import BlameDialog from './components/BlameDialog'
@@ -36,6 +34,7 @@ import TerminalPanel from './components/TerminalPanel'
 import Toolbar from './components/Toolbar'
 import GoToFile from './components/GoToFile'
 import UpstreamDialog from './components/UpstreamDialog'
+import Welcome from './components/Welcome'
 import { useStore } from './store'
 import { useAiStore } from './ai-store'
 import { applyLang } from './i18n'
@@ -44,7 +43,6 @@ import { applyTheme } from './themes'
 export default function App() {
   const current = useStore((s) => s.current)
   const loadRepos = useStore((s) => s.loadRepos)
-  const openDialog = useStore((s) => s.openDialog)
   const theme = useStore((s) => s.theme)
   const lang = useStore((s) => s.lang)
   const tr = useStore((s) => s.tr)
@@ -183,15 +181,7 @@ export default function App() {
     return (
       <div className="app">
         <Toolbar onCommitFocus={() => undefined} />
-        <div className="welcome">
-          <GitBranch size={40} color="var(--accent)" />
-          <h1>{tr('app.welcome')}</h1>
-          <p>{tr('app.welcomeHint')}</p>
-          <button className="tool-btn primary" onClick={() => void openDialog()}>
-            {tr('app.openRepo')}
-          </button>
-          <AiSuggestion />
-        </div>
+        <Welcome />
         <StatusBar />
         <SyncToast />
         {settingsOpen && <SettingsDialog />}

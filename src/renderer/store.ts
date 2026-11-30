@@ -4,6 +4,9 @@ import type { BlameLine, BranchDetail, BranchInfo, CodeSearchChange, CodeSearchG
 import { applyTheme, loadTheme } from './themes'
 import { applyLang, loadLang, t, type DictKey, type Lang } from './i18n'
 import type { MenuItem } from './menu-types'
+import { SYNC_IDLE, syncFail, usePullPrefs, type SyncState } from './sync-state'
+import { stripErrTag, type PullMode } from '../shared/sync-errors'
+export type { SyncPhase, SyncState } from './sync-state'
 
 export type DialogKind =
   | 'branch' | 'merge' | 'stash' | 'tag' | 'rebase'
@@ -70,18 +73,6 @@ function logRefs(s: {
   return undefined
 }
 
-export type SyncPhase = 'running' | 'success' | 'error'
-
-export interface SyncState {
-  op: SyncOp | null
-  phase: SyncPhase | null
-  message: string
-  /** Push rejeitado por non-fast-forward: oferece retry com lease. */
-  retryLease: boolean
-  /** Push sem upstream: oferece publicar (push -u origin). */
-  retryPublish: boolean
-}
-
 export const SYNC_OP_LABEL: Record<SyncOp, string> = { push: 'Push', pull: 'Pull', fetch: 'Fetch', clone: 'Clone' }
 
 // Sincronização cancelada pelo usuário (4.8): o toast NÃO é zerado na hora do
@@ -97,7 +88,7 @@ let refreshSeq = 0
 function cancelledSyncToast(op: SyncOp, lang: Lang): SyncState | null {
   if (pendingCancel !== op) return null
   pendingCancel = null
-  return { op, phase: 'success', message: t(lang, 'sync.cancelled', { op: SYNC_OP_LABEL[op] }), retryLease: false, retryPublish: false }
+  return { op, phase: 'success', message: t(lang, 'sync.cancelled', { op: SYNC_OP_LABEL[op] }), actions: [] }
 }
 
 interface TreeLineState {
@@ -158,7 +149,8 @@ interface TreeLineState {
   doPush: () => Promise<void>
   doPushForce: () => Promise<void>
   doPushPublish: () => Promise<void>
-  doPull: () => Promise<void>
+  /** Sem `mode`, usa o padrão do Settings (`usePullPrefs`). */
+  doPull: (mode?: PullMode) => Promise<void>
   doFetch: () => Promise<void>
   doRevert: (hash: string) => Promise<void>
   doReset: (ref: string, mode: ResetMode) => Promise<boolean>
@@ -328,7 +320,7 @@ async function fail<T>(p: Promise<T>, set: (e: string | null) => void): Promise<
 
 /** "Error invoking remote method 'x': Error: DETALHE" → "DETALHE" (1 linha). */
 function cleanErr(e: unknown, lang?: Lang): string {
-  const m = e instanceof Error ? e.message : String(e)
+  const m = stripErrTag(e instanceof Error ? e.message : String(e))
   const idx = m.lastIndexOf('Error: ')
   const detail = (idx >= 0 ? m.slice(idx + 'Error: '.length) : m)
     .split('\n')
@@ -425,7 +417,7 @@ moveTab: (from, to) => {
     // Se trocou de repo, a lista nova suplantou esta — não mexe em nada.
     set({ loadingMore: false })
   },
-sync: { op: null, phase: null, message: '', retryLease: false, retryPublish: false },
+sync: SYNC_IDLE,
   syncRepo: null,
   busy: false,
   theme: loadTheme(),
@@ -458,7 +450,7 @@ sync: { op: null, phase: null, message: '', retryLease: false, retryPublish: fal
     } catch {
       /* ignora */
     }
-    set({ current: path, openTabs: tabs, status: null, commits: [], branches: [], branchSel: [], branchesDetailed: [], remoteBranches: [], stashes: [], tags: [], remotes: [], reflog: [], mergeState: { inProgress: false }, rebaseState: { inProgress: false }, pickState: { inProgress: false }, revertState: { inProgress: false }, worktree: null, lfs: null, submodules: [], selectedFile: null, diff: '', hunks: [], error: null, selectedCommit: null, commitDetail: null, commitDiff: '', blame: [], blameFile: null, blameLoading: false, fileHistory: [], fileHistoryPath: null, fhistLoading: false, compareA: null, compareB: null, compare: null, dialog: null, confirmState: null, filter: '', fileFilter: '', marked: [], branchFilter: 'all', resolverOpen: false, conflictFiles: [], conflictIndex: 0, conflictLoading: false, conflictOp: null, rerere: false, flowInstalled: false, sync: { op: null, phase: null, message: '', retryLease: false, retryPublish: false }, syncRepo: null, busy: false })
+    set({ current: path, openTabs: tabs, status: null, commits: [], branches: [], branchSel: [], branchesDetailed: [], remoteBranches: [], stashes: [], tags: [], remotes: [], reflog: [], mergeState: { inProgress: false }, rebaseState: { inProgress: false }, pickState: { inProgress: false }, revertState: { inProgress: false }, worktree: null, lfs: null, submodules: [], selectedFile: null, diff: '', hunks: [], error: null, selectedCommit: null, commitDetail: null, commitDiff: '', blame: [], blameFile: null, blameLoading: false, fileHistory: [], fileHistoryPath: null, fhistLoading: false, compareA: null, compareB: null, compare: null, dialog: null, confirmState: null, filter: '', fileFilter: '', marked: [], branchFilter: 'all', resolverOpen: false, conflictFiles: [], conflictIndex: 0, conflictLoading: false, conflictOp: null, rerere: false, flowInstalled: false, sync: SYNC_IDLE, syncRepo: null, busy: false })
     await window.treeline.addRecent(path)
     await get().refresh()
   },
@@ -735,37 +727,35 @@ sync: { op: null, phase: null, message: '', retryLease: false, retryPublish: fal
   doPush: async () => {
     const repo = get().current
     if (!repo || get().sync.phase === 'running') return
-    set({ syncRepo: repo, sync: { op: 'push', phase: 'running', message: t(get().lang, 'sync.running', { op: 'Push' }), retryLease: false, retryPublish: false }, error: null })
+    set({ syncRepo: repo, sync: { op: 'push', phase: 'running', message: t(get().lang, 'sync.running', { op: 'Push' }), actions: [] }, error: null })
     const res = await fail(window.treeline.push(repo, get().lang), (e) => {
       // 3.5: toast de sync é por repo — se o usuário trocou de aba, não pinta.
       if (get().current !== repo) return
       const cx = cancelledSyncToast('push', get().lang)
       if (cx) return set({ sync: cx })
-      const detail = cleanErr(e)
-      const lease = /non-fast-forward|fetch first|rejected/i.test(detail)
-      const publish = /sem upstream|no upstream|no tracking|has no upstream/i.test(detail)
-      return set({ sync: { op: 'push', phase: 'error', message: t(get().lang, 'sync.failed', { op: 'Push', e: detail }), retryLease: lease && !publish, retryPublish: publish } })
+      return set({ sync: syncFail('push', e, t(get().lang, 'sync.failed', { op: 'Push', e: cleanErr(e) })) })
     })
     if (res !== null) {
       pendingCancel = null
-      if (get().current === repo) set({ sync: { op: 'push', phase: 'success', message: res.summary, retryLease: false, retryPublish: false } })
+      if (get().current === repo) set({ sync: { op: 'push', phase: 'success', message: res.summary, actions: [] } })
       await get().refresh()
     }
   },
 
-  doPull: async () => {
+  doPull: async (mode) => {
     const repo = get().current
     if (!repo || get().sync.phase === 'running') return
-    set({ syncRepo: repo, sync: { op: 'pull', phase: 'running', message: t(get().lang, 'sync.running', { op: 'Pull' }), retryLease: false, retryPublish: false }, error: null })
-    const res = await fail(window.treeline.pull(repo, get().lang), (e) => {
+    set({ syncRepo: repo, sync: { op: 'pull', phase: 'running', message: t(get().lang, 'sync.running', { op: 'Pull' }), actions: [] }, error: null })
+    const res = await fail(window.treeline.pull(repo, get().lang, mode ?? usePullPrefs.getState().mode), (e) => {
+      void get().refresh() // rebase/merge pode parar em conflito: mostra o estado
       if (get().current !== repo) return
       const cx = cancelledSyncToast('pull', get().lang)
       if (cx) return set({ sync: cx })
-      return set({ sync: { op: 'pull', phase: 'error', message: t(get().lang, 'sync.failed', { op: 'Pull', e: cleanErr(e) }), retryLease: false, retryPublish: false } })
+      return set({ sync: syncFail('pull', e, t(get().lang, 'sync.failed', { op: 'Pull', e: cleanErr(e) })) })
     })
     if (res !== null) {
       pendingCancel = null
-      if (get().current === repo) set({ sync: { op: 'pull', phase: 'success', message: res.summary, retryLease: false, retryPublish: false } })
+      if (get().current === repo) set({ sync: { op: 'pull', phase: 'success', message: res.summary, actions: [] } })
       await get().refresh()
     }
   },
@@ -773,21 +763,21 @@ sync: { op: null, phase: null, message: '', retryLease: false, retryPublish: fal
   doFetch: async () => {
     const repo = get().current
     if (!repo || get().sync.phase === 'running') return
-    set({ syncRepo: repo, sync: { op: 'fetch', phase: 'running', message: t(get().lang, 'sync.running', { op: 'Fetch' }), retryLease: false, retryPublish: false }, error: null })
+    set({ syncRepo: repo, sync: { op: 'fetch', phase: 'running', message: t(get().lang, 'sync.running', { op: 'Fetch' }), actions: [] }, error: null })
     const res = await fail(window.treeline.fetch(repo, get().lang), (e) => {
       if (get().current !== repo) return
       const cx = cancelledSyncToast('fetch', get().lang)
       if (cx) return set({ sync: cx })
-      return set({ sync: { op: 'fetch', phase: 'error', message: t(get().lang, 'sync.failed', { op: 'Fetch', e: cleanErr(e) }), retryLease: false, retryPublish: false } })
+      return set({ sync: syncFail('fetch', e, t(get().lang, 'sync.failed', { op: 'Fetch', e: cleanErr(e) })) })
     })
     if (res !== null) {
       pendingCancel = null
-      if (get().current === repo) set({ sync: { op: 'fetch', phase: 'success', message: res.summary, retryLease: false, retryPublish: false } })
+      if (get().current === repo) set({ sync: { op: 'fetch', phase: 'success', message: res.summary, actions: [] } })
       await get().refresh()
     }
   },
 
-  clearSync: () => set({ sync: { op: null, phase: null, message: '', retryLease: false, retryPublish: false }, syncRepo: null }),
+  clearSync: () => set({ sync: SYNC_IDLE, syncRepo: null }),
 
   cancelSync: async () => {
     const repo = get().current
@@ -824,16 +814,16 @@ sync: { op: null, phase: null, message: '', retryLease: false, retryPublish: fal
       t(lang, 'dlg.push')
     )
     if (!ok) return
-    set({ syncRepo: repo, sync: { op: 'push', phase: 'running', message: t(lang, 'sync.running', { op: 'Push' }), retryLease: false, retryPublish: false }, error: null })
+    set({ syncRepo: repo, sync: { op: 'push', phase: 'running', message: t(lang, 'sync.running', { op: 'Push' }), actions: [] }, error: null })
     const res = await fail(window.treeline.pushForce(repo, true, lang), (e) => {
       if (get().current !== repo) return
       const cx = cancelledSyncToast('push', get().lang)
       if (cx) return set({ sync: cx })
-      return set({ sync: { op: 'push', phase: 'error', message: t(get().lang, 'sync.failed', { op: 'Push', e: cleanErr(e) }), retryLease: false, retryPublish: false } })
+      return set({ sync: syncFail('push', e, t(get().lang, 'sync.failed', { op: 'Push', e: cleanErr(e) })) })
     })
     if (res !== null) {
       pendingCancel = null
-      if (get().current === repo) set({ sync: { op: 'push', phase: 'success', message: res.summary, retryLease: false, retryPublish: false } })
+      if (get().current === repo) set({ sync: { op: 'push', phase: 'success', message: res.summary, actions: [] } })
       await get().refresh()
     }
   },
@@ -851,16 +841,16 @@ sync: { op: null, phase: null, message: '', retryLease: false, retryPublish: fal
       t(lang, 'dlg.push')
     )
     if (!ok) return
-    set({ syncRepo: repo, sync: { op: 'push', phase: 'running', message: t(lang, 'sync.running', { op: 'Push' }), retryLease: false, retryPublish: false }, error: null })
+    set({ syncRepo: repo, sync: { op: 'push', phase: 'running', message: t(lang, 'sync.running', { op: 'Push' }), actions: [] }, error: null })
     const res = await fail(window.treeline.pushPublish(repo, lang), (e) => {
       if (get().current !== repo) return
       const cx = cancelledSyncToast('push', get().lang)
       if (cx) return set({ sync: cx })
-      return set({ sync: { op: 'push', phase: 'error', message: t(get().lang, 'sync.failed', { op: 'Push', e: cleanErr(e) }), retryLease: false, retryPublish: false } })
+      return set({ sync: syncFail('push', e, t(get().lang, 'sync.failed', { op: 'Push', e: cleanErr(e) })) })
     })
     if (res !== null) {
       pendingCancel = null
-      if (get().current === repo) set({ sync: { op: 'push', phase: 'success', message: res.summary, retryLease: false, retryPublish: false } })
+      if (get().current === repo) set({ sync: { op: 'push', phase: 'success', message: res.summary, actions: [] } })
       await get().refresh()
     }
   },
@@ -1601,7 +1591,7 @@ sync: { op: null, phase: null, message: '', retryLease: false, retryPublish: fal
     set({ error: null })
     // 4.4: clone aparece no toast de sync (progresso + botão cancelar) mesmo
     // sem repo aberto — o cancel no main aborta o filho por chave global.
-    set({ sync: { op: 'clone', phase: 'running', message: t(lang, 'sync.running', { op: SYNC_OP_LABEL.clone }), retryLease: false, retryPublish: false }, syncRepo: null })
+    set({ sync: { op: 'clone', phase: 'running', message: t(lang, 'sync.running', { op: SYNC_OP_LABEL.clone }), actions: [] }, syncRepo: null })
     let target: string | null = null
     try {
       target = await window.treeline.cloneRepo(url, lang)
@@ -1612,17 +1602,17 @@ sync: { op: null, phase: null, message: '', retryLease: false, retryPublish: fal
         return false
       }
       const detail = cleanErr(e)
-      set({ error: detail, sync: { op: 'clone', phase: 'error', message: t(get().lang, 'sync.failed', { op: 'Clone', e: detail }), retryLease: false, retryPublish: false } })
+      set({ error: detail, sync: syncFail('clone', e, t(get().lang, 'sync.failed', { op: 'Clone', e: detail })) })
       return false
     }
     pendingCancel = null
     if (!target) {
       // Usuário fechou o seletor de pasta: limpa o toast, não é erro.
-      set({ sync: { op: null, phase: null, message: '', retryLease: false, retryPublish: false }, syncRepo: null })
+      set({ sync: SYNC_IDLE, syncRepo: null })
       return false
     }
     const name = target.split(/[\\/]/).pop() ?? target
-    set({ sync: { op: 'clone', phase: 'success', message: t(get().lang, 'sync.cloned', { name }), retryLease: false, retryPublish: false } })
+    set({ sync: { op: 'clone', phase: 'success', message: t(get().lang, 'sync.cloned', { name }), actions: [] } })
     await get().selectRepo(target)
     set({ repos: [target, ...get().repos.filter((r) => r !== target)] })
     return true

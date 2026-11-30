@@ -19,7 +19,7 @@ Paridade do loop básico do SourceTree.
 - [x] History: `log --topo-order` (refs selecionados ou `--all`) com grafo SVG colorido, colunas Message/Date/Author/Hash, **combo de branches** (seleção múltipla com busca incremental + checkbox de remotos, estilo Git Graph), filtro branch atual/all + busca (Ctrl+F) com highlight de seleção, avatares de iniciais
 - [x] Working Copy: status, Unstaged/Staged lado a lado, Stage/Unstage por arquivo/hunk/linha + Stage All/Unstage All, Discard por hunk, linha Working Copy no topo do histórico
 - [x] Diff unified, Commit (incl. Amend, com guarda anti-commit-vazio e botão desabilitado sem stage, Ctrl+Enter, hint convencional)
-- [x] Push/Pull (`--ff-only`)/Fetch (`--all --prune`) com toast de progresso/resultado/erro + timeout 120s; Push `--force-with-lease` explícito com confirmação (toolbar botão direito, Remotes)
+- [x] Push/Pull (`--ff-only` padrão; `rebase --autostash`/`merge` por Settings ou pelo botão do toast)/Fetch (`--all --prune`) com toast de progresso/resultado/erro + timeout 120s; Push `--force-with-lease` explícito com confirmação (toolbar botão direito, Remotes)
 - [x] Branch: create/checkout/rename/delete a partir de toolbar, sidebar (duplo-clique + menu + ahead/behind/upstream por branch, busca, drop-merge) e dialog próprio (com force-retry se unmerged, preset de ref via menu do grafo)
 - [x] Remote manager: add/list/remove/edit-URL, clone por URL, init local, abrir PR no browser (toolbar + sidebar)
 - [x] Search local de commits (barra do histórico filtra a lista)
@@ -74,10 +74,10 @@ Fora de 1.x: Jira nativo, Hg, AI commit.
 
 | Recurso SourceTree | TreeLine Fase | Status |
 |---|---|---|
-| Bookmarks/Open/Clone/Init | 0-1 | ☑ (open/list/clone/init + remote manager) |
+| Bookmarks/Open/Clone/Init | 0-1 | ☑ (open/list/clone/init + remote manager; tela inicial com Abrir/Clonar/Criar + recentes) |
 | Graph + History + Search | 1 | ☑ (paridade GitGraph: dots cheios, split/join, spine-first + steal, datas absolutas em `dd/MM/yyyy HH:mm`, badges por branch, avatares, compare 2 commits, blame/file-history; combo de branches com busca + remotos; virtualização validada com 10.000 commits a 58fps) |
 | Stage arquivo/hunk/linha | 1-2 | ☑ (arquivo + all + hunk + linha via `git apply`, discard por hunk; painéis Unstaged/Staged maximizados em 2 linhas com diff embaixo e auto-seleção; untracked mostra a fonte como diff sintético; **filtro de arquivos + multi-seleção** com lote stage/unstage em **um único** comando git) |
-| Commit/Amend/Push/Pull/Fetch | 1 | ☑ (com toast, timeout, ff-only no pull, `--force-with-lease` explícito com confirmação) |
+| Commit/Amend/Push/Pull/Fetch | 1 | ☑ (com toast, timeout, pull com modo ff-only/rebase/merge, `--force-with-lease` explícito com confirmação; erro de sync com botões de próximo passo) |
 | Branch/Merge/Tag | 1-2 | ☑ (dialogs + sidebar detalhada; revert e reset direto ok; checkout de branch/remota/tag com HEAD marcado) |
 | Stash/Cherry-pick/Revert | 2 | ☑ (stash + cherry-pick + revert com confirmação) |
 | Conflito Ours/Theirs | 2 | ☑ (ours/theirs por arquivo na conflict-bar + menu; continue/abort) |

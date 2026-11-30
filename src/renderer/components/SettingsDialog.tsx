@@ -5,6 +5,8 @@ import { useFocusTrap } from '../lib/a11y'
 import { LANGS, type DictKey, type Lang } from '../i18n'
 import { THEMES } from '../themes'
 import { useAiStore } from '../ai-store'
+import { usePullPrefs } from '../sync-state'
+import { asPullMode } from '../../shared/sync-errors'
 import { SHORTCUT_DEFAULTS, eventShortcut, findShortcutConflicts, formatShortcut, isCustomShortcut, type ShortcutAction } from '../shortcuts'
 
 const SHORTCUT_LABELS: Record<ShortcutAction, DictKey> = {
@@ -129,6 +131,8 @@ export default function SettingsDialog() {
   const setAutoFetchMin = useStore((s) => s.setAutoFetchMin)
   const autoFetchBg = useStore((s) => s.autoFetchBg)
   const setAutoFetchBg = useStore((s) => s.setAutoFetchBg)
+  const pullMode = usePullPrefs((s) => s.mode)
+  const setPullMode = usePullPrefs((s) => s.setMode)
   const current = useStore((s) => s.current)
   const rerere = useStore((s) => s.rerere)
   const toggleRerere = useStore((s) => s.toggleRerere)
@@ -286,6 +290,17 @@ export default function SettingsDialog() {
           <div className="two-col-col">
             <div className="dlg-section">{tr('settings.secFetch')}</div>
             <label className="field">
+              <span>{tr('settings.pullMode')}</span>
+              <select value={pullMode} onChange={(e) => setPullMode(asPullMode(e.target.value))}>
+                <option value="ff-only">{tr('settings.pullFf')}</option>
+                <option value="rebase">{tr('settings.pullRebase')}</option>
+                <option value="merge">{tr('settings.pullMerge')}</option>
+              </select>
+            </label>
+            <p className="muted" style={{ fontSize: '11px', marginTop: 4 }}>
+              {tr('settings.pullModeHint')}
+            </p>
+            <label className="field">
               <span>{tr('settings.autoFetch')}</span>
               <select value={String(autoFetchMin)} onChange={(e) => setAutoFetchMin(Number(e.target.value))}>
                 <option value="0">{tr('settings.autoFetchOff')}</option>
@@ -336,7 +351,7 @@ export default function SettingsDialog() {
             </p>
           </div>
           <div className="two-col-col">
-            <div className="dlg-section">{tr('settings.secCred')}</div>
+            <div className="dlg-section" id="settings-credentials">{tr('settings.secCred')}</div>
             <p className="muted" style={{ fontSize: '11px' }}>{tr('settings.credHint')}</p>
             <label className="field">
               <span>{tr('settings.secCred')}</span>

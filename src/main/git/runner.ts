@@ -1,5 +1,6 @@
 import { ChildProcess, spawn } from 'node:child_process'
 import { mx, type UILang } from '../messages'
+import { tagError } from '../../shared/sync-errors'
 
 export type GitOp<T = unknown> = () => Promise<T>
 
@@ -183,7 +184,7 @@ export function runGitCancellable(
     proc.on('close', (code) => {
       finish(() => {
         if (ctl.cancelled) return reject(new Error(mx(lang, 'opCancelled', { op })))
-        if (ctl.timedOut) return reject(new Error(mx(lang, 'opTimeout', { op })))
+        if (ctl.timedOut) return reject(new Error(tagError('timeout', mx(lang, 'opTimeout', { op }))))
         if (code !== 0) {
           const detail = (err || out).trim().split('\n').filter(Boolean).slice(0, 8).join('\n')
           return reject(new Error(detail || mx(lang, 'opFailed', { op, c: code ?? -1 })))

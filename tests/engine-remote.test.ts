@@ -1,6 +1,6 @@
 // Integração do motor: branches, tags, remotes, sync, flow, pr, backup.
 import { describe, expect, it, afterEach, vi } from 'vitest'
-import { mkdtempSync } from 'node:fs'
+import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { simpleGit } from 'simple-git'
@@ -147,6 +147,57 @@ describe('motor: remotes e sync', () => {
     await call('treeline:push', repo)
     const res = await call<{ summary: string }>('treeline:pushForce', repo, true)
     expect(res.summary).toContain('lease')
+  })
+
+  it('pull divergente: ff-only falha com tag; rebase e merge integram; push atrás vem com tag', async () => {
+    const repo = keep(await mkRepo())
+    const bare = await mkBare()
+    repos.push(bare)
+    await commitFile(repo, 'a.txt', 'v1\n', 'base')
+    await simpleGit(repo).addRemote('origin', bare)
+    await call('treeline:pushPublish', repo)
+
+    const other = keep(mkdtempSync(join(tmpdir(), 'tl-other-')))
+    await simpleGit().clone(bare, other)
+    await simpleGit(other).addConfig('user.name', 'Other')
+    await simpleGit(other).addConfig('user.email', 'other@example.com')
+
+    // Remoto avança (b.txt) enquanto o local também commita (c.txt): divergiu.
+    await commitFile(other, 'b.txt', 'remote\n', 'remote change')
+    await simpleGit(other).push('origin', 'main')
+    await commitFile(repo, 'c.txt', 'local\n', 'local change')
+
+    // Push recusado: código `rejected` (o toast oferece Pull com rebase).
+    await expect(call('treeline:push', repo)).rejects.toThrow(/\[tl:rejected\]/)
+    await call('treeline:fetch', repo)
+    // Pull padrão (ff-only): código `divergent`, nada muda no HEAD.
+    const before = await simpleGit(repo).revparse(['HEAD']).then((r) => r.trim())
+    await expect(call('treeline:pull', repo)).rejects.toThrow(/\[tl:divergent\]/)
+    expect(await simpleGit(repo).revparse(['HEAD']).then((r) => r.trim())).toBe(before)
+
+    // Rebase com working tree suja: --autostash preserva a alteração.
+    writeFileSync(join(repo, 'c.txt'), 'local dirty\n')
+    await call('treeline:pull', repo, 'pt', 'rebase')
+    const log = await simpleGit(repo).raw(['log', '--format=%s', '-3'])
+    expect(log.split('\n').slice(0, 2)).toEqual(['local change', 'remote change'])
+    expect(await simpleGit(repo).raw(['rev-list', '--merges', '--count', 'HEAD']).then((r) => r.trim())).toBe('0')
+    expect(readFileSync(join(repo, 'c.txt'), 'utf-8')).toBe('local dirty\n')
+    await simpleGit(repo).raw(['checkout', '--', 'c.txt'])
+    await call('treeline:push', repo)
+
+    // Diverge de novo e integra com merge: cria commit de merge.
+    await simpleGit(other).pull()
+    await commitFile(other, 'd.txt', 'r2\n', 'remote 2')
+    await simpleGit(other).push('origin', 'main')
+    await commitFile(repo, 'e.txt', 'l2\n', 'local 2')
+    await call('treeline:pull', repo, 'pt', 'merge')
+    expect(await simpleGit(repo).raw(['rev-list', '--merges', '--count', 'HEAD']).then((r) => r.trim())).toBe('1')
+  })
+
+  it('pull sem upstream falha com código noUpstream', async () => {
+    const repo = keep(await mkRepo())
+    await commitFile(repo, 'a.txt', 'x\n', 'base')
+    await expect(call('treeline:pull', repo)).rejects.toThrow(/\[tl:noUpstream\]/)
   })
 
   it('cloneRepo clona para o diretório do dialog; initRepo registra bookmark', async () => {

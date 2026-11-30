@@ -17,7 +17,7 @@ export const STR: Record<string, Record<UILang, string>> = {
     es: 'Push rechazado ({r}). Causas posibles: sin upstream, permiso, protección de rama, histórico divergente.'
   },
   pullUpToDate: { en: 'Pull done — already up to date.', pt: 'Pull concluído — já atualizado.', es: 'Pull completado — ya actualizado.' },
-  pullDone: { en: 'Pull done: {x}', pt: 'Pull concluído: {x}', es: 'Pull completado: {x}' },
+  pullDone: { en: 'Pull done: {n} file(s) changed, +{i} −{d}.', pt: 'Pull concluído: {n} arquivo(s) alterado(s), +{i} −{d}.', es: 'Pull completado: {n} archivo(s) cambiado(s), +{i} −{d}.' },
   fetchDone: { en: 'Fetch done: {x}', pt: 'Fetch concluído: {x}', es: 'Fetch completado: {x}' },
   fetchRemotePruned: { en: 'Fetch done: {x} (+{p} remotes pruned)', pt: 'Fetch concluído: {x} (+{p} remotos removidos)', es: 'Fetch completado: {x} (+{p} remotos eliminados)' },
   authNeeded: { en: 'Authentication needed ({h}). Check your Git credentials.', pt: 'Autenticação necessária ({h}). Verifique suas credenciais Git.', es: 'Autenticación necesaria ({h}). Verifica tus credenciales Git.' },
@@ -53,6 +53,11 @@ export const STR: Record<string, Record<UILang, string>> = {
     en: '{op} failed: local and remote diverged ({d}). Run merge or rebase first, then pull again.',
     pt: '{op} falhou: local e remoto divergiram ({d}). Faça merge ou rebase antes e puxe de novo.',
     es: '{op} falló: local y remoto divergieron ({d}). Haz merge o rebase antes y vuelve a tirar.'
+  },
+  pushBehind: {
+    en: '{op} rejected: the remote has commits you do not have yet ({d}). Pull first, then push again.',
+    pt: '{op} recusado: o remoto tem commits que você ainda não tem ({d}). Faça Pull antes e envie de novo.',
+    es: '{op} rechazado: el remoto tiene commits que aún no tienes ({d}). Haz Pull antes y vuelve a enviar.'
   },
   gitConflict: {
     en: '{op} stopped on conflicts ({d}). Resolve them and try again.',

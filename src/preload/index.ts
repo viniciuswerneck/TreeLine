@@ -77,7 +77,7 @@ const api: TreeLineAPI = {
   commit: (repo: string, message: string, amend?: boolean, lang?: string) =>
     ipcRenderer.invoke('treeline:commit', repo, message, amend, lang),
   push: (repo: string, lang?: string) => ipcRenderer.invoke('treeline:push', repo, lang),
-  pull: (repo: string, lang?: string) => ipcRenderer.invoke('treeline:pull', repo, lang),
+  pull: (repo: string, lang?: string, mode?: string) => ipcRenderer.invoke('treeline:pull', repo, lang, mode),
   fetch: (repo: string, lang?: string) => ipcRenderer.invoke('treeline:fetch', repo, lang),
   getCustomActions: () => ipcRenderer.invoke('treeline:getCustomActions'),
   saveCustomAction: (a: unknown) => ipcRenderer.invoke('treeline:saveCustomAction', a),

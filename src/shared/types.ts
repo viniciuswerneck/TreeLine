@@ -524,7 +524,8 @@ export interface TreeLineAPI {
   lfsUntrack(repo: string, pattern: string, lang?: string): Promise<void>
   commit(repo: string, message: string, amend?: boolean, lang?: string): Promise<void>
   push(repo: string, lang?: string): Promise<SyncResult>
-  pull(repo: string, lang?: string): Promise<SyncResult>
+  /** `mode`: 'ff-only' (padrão) | 'rebase' | 'merge' — ver `shared/sync-errors.ts`. */
+  pull(repo: string, lang?: string, mode?: string): Promise<SyncResult>
   fetch(repo: string, lang?: string): Promise<SyncResult>
   getIdentity(): Promise<GitIdentity>
   setIdentity(id: GitIdentity, lang?: string): Promise<void>
