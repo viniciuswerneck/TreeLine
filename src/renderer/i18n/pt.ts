@@ -467,6 +467,7 @@ export const pt: Record<DictKey, string> = {
   'det.ctrlEnter': 'Ctrl+Enter commita',
   'det.templateHint': 'tipo: resumo curto (convencional: feat/fix/docs…)',
   'tabs.close': 'Fechar aba',
+  'tabs.closeAll': 'Fechar todas as abas',
   'custom.title': 'Custom Actions',
   'custom.hint': 'Comandos externos executados na pasta do repo (shell).',
   'custom.empty': 'Sem custom actions ainda.',

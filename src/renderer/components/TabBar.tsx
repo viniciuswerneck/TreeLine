@@ -2,13 +2,15 @@ import { X } from 'lucide-react'
 import { useRef, useState } from 'react'
 import { useStore } from '../store'
 
-/** Abas de repositórios (multi-repo): troca rápida, fecha sem desmarcar, arrastar para reordenar. */
+/** Abas de repositórios (multi-repo): troca rápida, fecha sem desmarcar, arrastar para reordenar,
+ * menu de botão direito com "Fechar aba" / "Fechar todas as abas". */
 export default function TabBar() {
   const openTabs = useStore((s) => s.openTabs)
   const current = useStore((s) => s.current)
   const selectRepo = useStore((s) => s.selectRepo)
   const closeTab = useStore((s) => s.closeTab)
   const moveTab = useStore((s) => s.moveTab)
+  const openMenu = useStore((s) => s.openMenu)
   const tr = useStore((s) => s.tr)
 
   const [drag, setDrag] = useState<string | null>(null)
@@ -39,6 +41,23 @@ export default function TabBar() {
     })
   }
 
+  // Botão direito (ou tecla Menu / Shift+F10) na aba: fechar esta ou todas.
+  // "Fechar todas" volta para a tela inicial; nada sai dos bookmarks.
+  const tabMenu = (e: React.MouseEvent, t: string): void => {
+    e.preventDefault()
+    let { clientX: x, clientY: y } = e
+    if (x === 0 && y === 0) {
+      // Teclado não traz coordenada: abre o menu logo abaixo da aba.
+      const r = (e.currentTarget as HTMLElement).getBoundingClientRect()
+      x = r.left + 8
+      y = r.bottom
+    }
+    openMenu(x, y, [
+      { label: tr('tabs.close'), onClick: () => void closeTab(t) },
+      { label: tr('tabs.closeAll'), onClick: () => void closeTab([...openTabs]) }
+    ])
+  }
+
   if (openTabs.length === 0) return null
   return (
     <div className="tabbar" role="tablist" aria-label={tr('tab.aria')}>
@@ -58,6 +77,7 @@ export default function TabBar() {
               if (!active) void selectRepo(t)
             }}
             onKeyDown={(e) => tabKeyDown(e, t)}
+            onContextMenu={(e) => tabMenu(e, t)}
             onDragStart={(e) => {
               dragRef.current = t
               setDrag(t)

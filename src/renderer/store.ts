@@ -95,7 +95,7 @@ interface TreeLineState {
   repos: string[]
   current: string | null
   openTabs: string[]
-  closeTab: (path: string) => Promise<void>
+  closeTab: (path: string | string[]) => Promise<void>
   moveTab: (from: string, to: string) => void
   status: RepoStatus | null
   commits: CommitInfo[]
@@ -351,17 +351,17 @@ export const useStore = create<TreeLineState>()((set, get) => ({
     }
   })(),
   closeTab: async (path) => {
-    const tabs = get().openTabs.filter((t) => t !== path)
+    const drop = new Set([path].flat()) // uma aba ou várias ("Fechar todas")
+    const tabs = get().openTabs.filter((t) => !drop.has(t))
     try {
       localStorage.setItem('treeline-tabs', JSON.stringify(tabs))
     } catch {
       /* ignora */
     }
     set({ openTabs: tabs })
-    if (get().current === path) {
-      if (tabs.length > 0) await get().selectRepo(tabs[0] as string)
-      else set({ current: null, status: null, commits: [], branches: [] })
-    }
+    if (!drop.has(get().current ?? '')) return
+    if (tabs.length > 0) await get().selectRepo(tabs[0] as string)
+    else set({ current: null, status: null, commits: [], branches: [] })
   },
 moveTab: (from, to) => {
     const tabs = get().openTabs

@@ -12,6 +12,13 @@ não case com o `package.json`.
 
 ### Added
 
+- **Menu de botão direito nas abas de repositório**: "Fechar aba" e "Fechar
+  todas as abas" (também pela tecla Menu/Shift+F10). Fechar todas volta para a
+  tela inicial sem tirar nada dos bookmarks; `closeTab` aceita uma lista e
+  carrega o repo seguinte uma vez só.
+
+### Added
+
 - **Tela inicial nova** (`Welcome.tsx`): cards Abrir / Clonar (URL inline) /
   Criar e lista de repositórios recentes.
 - **Modo do Pull**: `ff-only` (padrão), `rebase --autostash` ou `merge`, em

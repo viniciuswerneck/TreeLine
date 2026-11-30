@@ -465,6 +465,7 @@ export const en = {
   'det.ctrlEnter': 'Ctrl+Enter to commit',
   'det.templateHint': 'type: short summary (convencional: feat/fix/docs…)',
   'tabs.close': 'Close tab',
+  'tabs.closeAll': 'Close all tabs',
   'custom.title': 'Custom Actions',
   'custom.hint': 'External commands run in the repo folder (shell).',
   'custom.empty': 'No custom actions yet.',
