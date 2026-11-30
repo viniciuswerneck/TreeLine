@@ -614,7 +614,8 @@ export interface TreeLineAPI {
   deleteCustomAction(id: string): Promise<CustomAction[]>
   runCustomAction(repo: string, id: string, ctx?: ActionContext, lang?: string): Promise<ActionResult>
   // Updates (GitHub Releases, sem auth)
-  checkUpdates(): Promise<{ current: string; latest: string | null; url: string }>
+  /** `managed`: instalado via snap/flatpak (o sistema atualiza; sem aviso no app). */
+  checkUpdates(): Promise<{ current: string; latest: string | null; url: string; managed: 'snap' | 'flatpak' | null }>
   /** Abre a página do release (só URLs de releases do TreeLine). */
   openRelease(url: string): Promise<void>
   /** App instalado pelo .deb (pode se atualizar sozinho via pkexec apt). */

@@ -8,19 +8,25 @@ import { promises as fsp } from 'node:fs'
 import { isReleaseUrl, RELEASES_URL } from '../../shared/version'
 import { downloadVerifiedDeb } from './update-download'
 
+/** Snap/Flatpak: quem atualiza é o snapd/flatpak — o app não oferece update. */
+function managedBy(): 'snap' | 'flatpak' | null {
+  return process.env.SNAP ? 'snap' : process.env.FLATPAK_ID ? 'flatpak' : null
+}
+
 ipcMain.handle('treeline:checkUpdates', async () => {
   const current = app.getVersion()
+  const managed = managedBy()
   try {
     const res = await fetch('https://api.github.com/repos/viniciuswerneck/TreeLine/releases/latest', {
       headers: { 'User-Agent': `treeline/${current}`, Accept: 'application/vnd.github+json' },
       signal: AbortSignal.timeout(10_000)
     })
-    if (!res.ok) return { current, latest: null, url: '' }
+    if (!res.ok) return { current, latest: null, url: '', managed }
     const json = (await res.json()) as { tag_name?: string; html_url?: string }
     const url = json.html_url && isReleaseUrl(json.html_url) ? json.html_url : RELEASES_URL
-    return { current, latest: json.tag_name?.replace(/^v/, '') ?? null, url }
+    return { current, latest: json.tag_name?.replace(/^v/, '') ?? null, url, managed }
   } catch {
-    return { current, latest: null, url: '' }
+    return { current, latest: null, url: '', managed }
   }
 })
 

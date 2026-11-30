@@ -71,3 +71,41 @@ jobs:
             dist/SHA256SUMS
           generate_release_notes: true
           fail_on_unmatched_files: true
+
+  # Snap (Ubuntu App Center): job separado — se falhar, não bloqueia o
+  # release do .deb/AppImage/.rpm. Publica na Snap Store só com o secret
+  # SNAPCRAFT_STORE_CREDENTIALS (gerado por `snapcraft export-login`); sem ele
+  # só gera o .snap como artefato. Confinamento classic exige aprovação manual
+  # da loja antes do primeiro upload (ver docs/snap-store.md).
+  snap:
+    runs-on: ubuntu-latest
+    env:
+      SNAPCRAFT_STORE_CREDENTIALS: ${{ secrets.SNAPCRAFT_STORE_CREDENTIALS }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.inputs.tag || github.ref }}
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - name: Build linux-unpacked (fonte do snap)
+        run: npx electron-builder --linux dir --publish never
+      - name: Build snap
+        id: snap
+        uses: snapcore/action-build@3bdaa03e1ba6bf59a65f84a751d943d549a54e79 # v1.3.0
+      - name: Upload snap artifact
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: treeline-snap
+          if-no-files-found: error
+          path: ${{ steps.snap.outputs.snap }}
+      - name: Publish to Snap Store (stable)
+        if: (startsWith(github.ref, 'refs/tags/v') || startsWith(github.event.inputs.tag, 'v')) && env.SNAPCRAFT_STORE_CREDENTIALS != ''
+        uses: snapcore/action-publish@214b86e5ca036ead1668c79afb81e550e6c54d40 # v1.2.0
+        with:
+          snap: ${{ steps.snap.outputs.snap }}
+          release: stable
+

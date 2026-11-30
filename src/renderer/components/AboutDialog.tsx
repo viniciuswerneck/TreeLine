@@ -49,7 +49,7 @@ export default function AboutDialog() {
         </button>
       </div>
       {update && <p className="muted" style={{ wordBreak: 'break-word' }}>{update}</p>}
-      {newer && upd.phase === 'idle' && (
+      {newer && upd.phase === 'idle' && !upd.managed && (
         <div className="modal-actions">
           <button className="tool-btn primary" onClick={() => void upd.install()}>
             {upd.canSelf ? tr('upd.update') : tr('upd.download')}

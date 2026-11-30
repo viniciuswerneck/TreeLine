@@ -10,6 +10,16 @@ não case com o `package.json`.
 
 ## [Unreleased]
 
+### Added
+
+- **Snap (loja do Ubuntu)**: `snapcraft.yaml` atualizado (versão lida do
+  `package.json`, grade `stable`, descrição e links) e job `snap` no workflow
+  de release, que gera o `.snap` e publica no canal `stable` quando o secret
+  `SNAPCRAFT_STORE_CREDENTIALS` existir. Passo a passo da conta, nome,
+  pedido de confinamento classic e secret em `docs/snap-store.md`. Instalado
+  via snap ou flatpak, o app não mostra o aviso de nova versão (o sistema
+  atualiza sozinho).
+
 ## [0.7.1] - 2026-11-30
 
 ### Added

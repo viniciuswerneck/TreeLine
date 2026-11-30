@@ -14,14 +14,29 @@
 # (o anterior mais novo) para em GLIBC_2.39 — o Terminal integrado não abriria.
 name: treeline-git-gui
 base: core26
-version: "0.6.16"
+# Versão: lida do package.json no build (craftctl), nunca editada à mão.
+adopt-info: treeline-git-gui
 title: TreeLine — Git GUI for Linux
 summary: Visual Git client with the familiar classic desktop Git workflow
+description: |
+  TreeLine is a visual Git client for Linux with the familiar workflow of the
+  classic desktop Git GUIs: a history graph where each branch keeps its own
+  column, stage by file, hunk or line, commit, push and pull, branches, merge,
+  rebase (including interactive), stash, tags, cherry-pick, a 3-way conflict
+  resolver, git-flow, LFS, submodules, an integrated terminal and a command
+  palette (Ctrl+K).
+
+  It runs the Git installed on your system, so hooks, LFS, credential helpers
+  and SSH keep working exactly as in the terminal. Interface in English,
+  Portuguese and Spanish, with light and dark themes.
+website: https://github.com/viniciuswerneck/TreeLine
+source-code: https://github.com/viniciuswerneck/TreeLine
+issues: https://github.com/viniciuswerneck/TreeLine/issues
 license: MIT
 icon: snap/gui/treeline-git-gui.png
 
 confinement: classic
-grade: devel
+grade: stable
 
 # lzo: squashfs de leitura rápida; economiza os ~30 MB de zstd.
 # Em apps que abrem em segundos (como o Electron) a troca compensa.
@@ -51,6 +66,9 @@ parts:
 
     override-build: |
       set -eu
+
+      # Fonte única da versão: o package.json (mesma regra do app/release).
+      craftctl set version="$(sed -nE 's/^  "version": "([0-9]+\.[0-9]+\.[0-9]+)".*/\1/p' "$CRAFT_PROJECT_DIR/package.json" | head -1)"
 
       mkdir -p "$CRAFT_PART_INSTALL/bin"
       mkdir -p "$CRAFT_PART_INSTALL/share/applications"

@@ -13,6 +13,11 @@ describe('showUpdateNotice', () => {
     expect(showUpdateNotice({ ...base, latest: '0.7.2', skipped: '0.7.1' })).toBe(true)
   })
 
+  it('snap/flatpak: o sistema atualiza, sem aviso', () => {
+    expect(showUpdateNotice({ ...base, managed: 'snap' })).toBe(false)
+    expect(showUpdateNotice({ ...base, managed: 'flatpak' })).toBe(false)
+  })
+
   it('atualização em andamento sempre aparece', () => {
     expect(showUpdateNotice({ ...base, latest: '0.7.0', phase: 'install' })).toBe(true)
   })

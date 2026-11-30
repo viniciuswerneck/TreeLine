@@ -34,6 +34,8 @@ interface UpdateState {
   url: string
   /** Instalado pelo .deb: o botão "Atualizar" instala sozinho. */
   canSelf: boolean
+  /** Snap/Flatpak: o sistema atualiza — sem aviso nem botão. */
+  managed: 'snap' | 'flatpak' | null
   skipped: string | null
   dismissed: boolean
   phase: UpdatePhase
@@ -57,6 +59,7 @@ export const useUpdate = create<UpdateState>((set, get) => ({
   latest: null,
   url: '',
   canSelf: false,
+  managed: null,
   skipped: read(SKIP_KEY),
   dismissed: false,
   phase: 'idle',
@@ -69,7 +72,7 @@ export const useUpdate = create<UpdateState>((set, get) => ({
       window.treeline.canSelfUpdate().catch(() => false)
     ])
     if (!info) return
-    set({ current: info.current, latest: info.latest, url: info.url, canSelf })
+    set({ current: info.current, latest: info.latest, url: info.url, canSelf, managed: info.managed ?? null })
   },
   install: async () => {
     const { latest, canSelf, phase } = get()
@@ -98,7 +101,8 @@ export const useUpdate = create<UpdateState>((set, get) => ({
 }))
 
 /** O aviso aparece: versão mais nova, não ignorada nem dispensada — ou uma atualização em andamento. */
-export function showUpdateNotice(s: Pick<UpdateState, 'latest' | 'current' | 'skipped' | 'dismissed' | 'phase'>): boolean {
+export function showUpdateNotice(s: Pick<UpdateState, 'latest' | 'current' | 'skipped' | 'dismissed' | 'phase'> & { managed?: UpdateState['managed'] }): boolean {
   if (s.phase !== 'idle') return true
+  if (s.managed) return false
   return isNewerVersion(s.latest, s.current) && s.latest !== s.skipped && !s.dismissed
 }
