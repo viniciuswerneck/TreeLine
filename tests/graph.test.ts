@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { CommitInfo } from '../src/shared/types'
-import { layoutGraph } from '../src/renderer/lib/graph'
+import { bottomTouches, layoutGraph } from '../src/renderer/lib/graph'
 
 function c(hash: string, parents: string[] = [], refs: string[] = []): CommitInfo {
   return { hash, parents, author: 'T', date: '2026-01-01', message: hash, refs }
@@ -64,5 +64,36 @@ describe('layoutGraph', () => {
     ])
     const joins = rows.flatMap((r) => r.forks.filter((f) => f.kind === 'join'))
     expect(joins.length).toBeGreaterThan(0)
+  })
+
+  it('tips irmãs (dependabot) não viram corrente: cada uma desce para a lane do pai', () => {
+    // HEAD e 3 branches saem do mesmo pai `base` (já reservado pela spine).
+    const rows = layoutGraph([
+      c('head', ['base'], ['HEAD', 'main']),
+      c('d1', ['base'], ['origin/d1']),
+      c('d2', ['base'], ['origin/d2']),
+      c('d3', ['base'], ['origin/d3']),
+      c('base')
+    ])
+    for (const r of rows.slice(1, 4)) {
+      expect(r.lane).toBe(1)
+      // Curva sai do dot PARA BAIXO até o trilho que leva ao pai…
+      expect(r.forks).toEqual([{ from: 1, to: 0, kind: 'close' }])
+      // …e a lane rosa não continua para a linha de baixo (sem elo d1→d2).
+      expect(bottomTouches(r)).not.toContain(1)
+      expect(bottomTouches(r)).toContain(0)
+    }
+  })
+
+  it('merge cujo 2º pai já tem lane desenha a curva para baixo (não por cima)', () => {
+    const rows = layoutGraph([
+      c('tip', ['b1'], ['HEAD', 'feat']),
+      c('m', ['a', 'b1'], ['main']),
+      c('b1', ['base']),
+      c('a', ['base']),
+      c('base')
+    ])
+    const m = rows.find((r) => r.hash === 'm')
+    expect(m?.forks).toEqual([{ from: m?.lane, to: rows[0]?.lane, kind: 'split' }])
   })
 })

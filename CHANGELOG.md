@@ -10,6 +10,18 @@ não case com o `package.json`.
 
 ## [Unreleased]
 
+### Fixed
+
+- **Grafo: branches irmãos não viram mais uma "corrente" falsa**. Vários
+  branches saindo do mesmo commit (ex.: os PRs do dependabot) eram desenhados
+  na mesma lane ligados um ao outro, com um arco por commit, como se um fosse
+  pai do outro. Causa: quando o 1º pai já tinha trilho em outra lane, o motor
+  (`src/renderer/lib/graph.ts`) marcava a curva como `join` (entrando por cima)
+  e a lane própria seguia para a linha de baixo. Agora a curva é `close`: sai
+  do dot para baixo até o trilho que leva ao pai, e a lane termina no dot
+  (`laneContinuesDown`/`bottomTouches`). O 2º pai de um merge que já tem lane
+  passa a desenhar a linha de merge para baixo (`split`), não por cima.
+
 ## [0.6.17] - 2026-10-29
 
 ### Added
