@@ -8,9 +8,7 @@ import { join, relative, sep } from 'node:path'
 const LIMIT = 800
 
 /** Tamanho máximo tolerado por arquivo legado (dívida técnica congelada). */
-const GRANDFATHERED = new Map([
-  ['src/renderer/store.ts', 1716]
-])
+const GRANDFATHERED = new Map([])
 
 const ROOT = 'src'
 

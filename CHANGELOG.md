@@ -44,6 +44,12 @@ não case com o `package.json`.
 
 ### Changed
 
+- **Store do renderer dividido em slices** (plano 10.6): `store.ts` caiu de
+  ~1.7k para 390 linhas; tipos em `store/types.ts`, helpers em
+  `store/helpers.ts` e 7 slices em `store/slices/` (working copy, sync, ops e
+  conflitos, settings, views, ferramentas, operações de repo). Código movido
+  sem mudança de comportamento (typecheck, 187 testes e os harnesses de UI
+  37/37 + 20/20). O `check:structure` não tem mais exceções ao teto de 800 linhas.
 - **ESLint 10**: `eslint` e `@eslint/js` atualizados juntos para a v10 (o PR
   do dependabot só com `@eslint/js` 10 falhava no `npm ci` por peer
   dependency). As duas regras novas do `recommended` foram atendidas no código

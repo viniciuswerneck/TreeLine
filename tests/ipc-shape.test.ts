@@ -28,6 +28,13 @@ function mainSources(): string {
   return files.sort().map((f) => readFileSync(f, 'utf-8')).join('\n\n')
 }
 
+/** Fonte completa do store do renderer: `store.ts` + slices (10.6). */
+function storeSource(): string {
+  const dir = join(__dirname, '..', 'src', 'renderer', 'store', 'slices')
+  const parts = [join(__dirname, '..', 'src', 'renderer', 'store.ts'), ...readdirSync(dir).sort().map((f) => join(dir, f))]
+  return parts.map((f) => readFileSync(f, 'utf-8')).join('\n')
+}
+
 describe('ipc handlers invocados', () => {
   const src = mainSources()
 
@@ -122,7 +129,7 @@ describe('ipc handlers invocados', () => {
 
     // No renderer: `stash` não tem `--continue`, então o Continue fecha o
     // overlay sem passar por nenhum `*Continue` do main.
-    const store = readFileSync(join(__dirname, '..', 'src', 'renderer', 'store.ts'), 'utf-8')
+    const store = storeSource()
     const cont = store.slice(store.indexOf('continueCurrentOp: async'), store.indexOf('abortCurrentOp: async'))
     expect(cont, 'Continue de stash rodaria merge --continue').toContain("op === 'stash'")
     expect(cont, 'Continue de stash não fecha o overlay').toContain('resolverOpen: false')
@@ -149,7 +156,7 @@ describe('ipc handlers invocados', () => {
     )
 
     // O renderer usa os IPCs de lote (não mais o loop file-a-file).
-    const store = readFileSync(join(__dirname, '..', 'src', 'renderer', 'store.ts'), 'utf-8')
+    const store = storeSource()
     const all = store.slice(store.indexOf('stageAll: async'), store.indexOf('stageSelected: async'))
     expect(all, 'stageAll voltou a iterar arquivos').not.toContain('for (const file of files)')
     expect(all, 'stageAll não chama o IPC de lote').toContain('window.treeline.stageAll(current)')

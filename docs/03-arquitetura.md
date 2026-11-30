@@ -23,7 +23,8 @@ treeline/
       index.ts     # expõe window.treeline.* tipado
     renderer/      # React
       App.tsx
-      store.ts     # zustand: repo, branches, commits, selection, workingCopy, filter, sync, theme, settings
+      store.ts     # zustand: estado do repo + refresh + spread dos slices (+ dialogOps)
+      store/       # types.ts (TreeLineState), helpers.ts (fail/cleanErr/confirmações), slices/{workingCopy,sync,ops,settings,views,tools,repoOps}.ts
       themes.ts    # 10 temas + System, load/apply via data-theme + localStorage
       lib/
         graph.ts   # lane engine puro-TS (lane/through/forks), testável
@@ -35,7 +36,7 @@ treeline/
   electron-builder.yml
 ```
 
-> **Estrutura-alvo (Parte 10 do `docs/07-plano-de-acao.md`):** os domínios do main (10.4/10.5) **já foram extraídos** — `main/index.ts` é um bootstrap de ~202 linhas sobre `src/main/git/{runner,validate,status,history,branch,remote,commit,diff,stash,tag,merge,rebase,pick,revert,conflict,flow,reflog,lfs,submodule,worktree,parsers}.ts` + `messages.ts` e `app/{terminal,watchers,bookmarks,customActions,identity,settings,updates}.ts`. **Falta 10.6:** o `store.ts` (~1.74k) vira slices zustand em `src/renderer/store/{types,helpers}.ts` + `slices/{repos,worktree,sync,conflicts,ops,ui}.ts`. Guardrail no CI (`check:structure`): zero ciclos (`madge`) e arquivos < 800 linhas (ratchet congela só `store.ts` até a quebra — o `i18n.ts` foi dividido em `i18n/{en,pt,es}.ts` e saiu do ratchet). A API pública (`TreeLineAPI`, `useStore`, `TreeLineState`) permanece intacta.
+> **Estrutura-alvo (Parte 10 do `docs/07-plano-de-acao.md`):** os domínios do main (10.4/10.5) **já foram extraídos** — `main/index.ts` é um bootstrap de ~202 linhas sobre `src/main/git/{runner,validate,status,history,branch,remote,commit,diff,stash,tag,merge,rebase,pick,revert,conflict,flow,reflog,lfs,submodule,worktree,parsers}.ts` + `messages.ts` e `app/{terminal,watchers,bookmarks,customActions,identity,settings,updates}.ts`. **10.6 feito (2026-11-30):** o `store.ts` (390 linhas) espalha slices zustand de `src/renderer/store/slices/{workingCopy,sync,ops,settings,views,tools,repoOps}.ts`, com tipos em `store/types.ts` e helpers em `store/helpers.ts`; cada slice usa `satisfies Partial<TreeLineState>` (tipagem contextual + checagem de completude no `create`). Guardrail no CI (`check:structure`): zero ciclos (`madge`) e arquivos < 800 linhas, agora **sem exceções** no ratchet. A API pública (`TreeLineAPI`, `useStore`, `TreeLineState`) permanece intacta.
 
 ## 3. Main vs Renderer
 
