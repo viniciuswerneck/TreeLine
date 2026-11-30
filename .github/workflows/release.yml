@@ -43,12 +43,12 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends \
             libarchive-tools rpm fakeroot dpkg-dev
-      - name: Build .deb and AppImage
-        run: npx electron-builder --linux deb AppImage --publish never
+      - name: Build .deb, AppImage and .rpm
+        run: npx electron-builder --linux deb AppImage rpm --publish never
       - name: Generate checksums
         run: |
           cd dist
-          sha256sum ./*.deb ./*.AppImage > SHA256SUMS
+          sha256sum ./*.deb ./*.AppImage ./*.rpm > SHA256SUMS
           cat SHA256SUMS
       - name: Upload artifacts
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -58,6 +58,7 @@ jobs:
           path: |
             dist/*.deb
             dist/*.AppImage
+            dist/*.rpm
             dist/SHA256SUMS
       - name: Publish GitHub Release
         if: startsWith(github.ref, 'refs/tags/v')
@@ -66,6 +67,7 @@ jobs:
           files: |
             dist/*.deb
             dist/*.AppImage
+            dist/*.rpm
             dist/SHA256SUMS
           generate_release_notes: true
           fail_on_unmatched_files: true

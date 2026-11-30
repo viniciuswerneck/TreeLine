@@ -62,7 +62,7 @@ Aceite: teste roteirizado SourceTree -> TreeLine com mesmo repo resulta no mesmo
 
 ## Fase 4 — Polimento Linux (1.1.0+)
 
-- [~] Flatpak: manifesto + AppStream + screenshots prontos; falta submissão no Flathub (e trocar `--filesystem=host` por FilePortal). `.rpm`/AUR seguessem na Fase 4
+- [~] Flatpak: manifesto + AppStream + screenshots prontos; falta submissão no Flathub (e trocar `--filesystem=host` por FilePortal). `.rpm` no release (electron-builder + `fpm`, sem build-id links) e receita AUR `treeline-git-gui-bin` em `build/aur/PKGBUILD` (+ `scripts/aur-bump.mjs`); publicar no AUR exige conta do mantenedor
 - [~] Integração GNOME/KDE: tema claro/escuro e `ssh-agent` existentes; keyring via `libsecret` ainda pendente (hoje herda o `credential.helper` do sistema)
 - [~] Auto-update via GitHub Releases (link no About) + crash report opt-in e telemetria off por padrão; instalador de update ainda pendente
 - [x] Atalhos (`Ctrl+K` paleta, `Ctrl+B` sidebar, `Ctrl+F` busca de commits, `Ctrl+Shift+F` busca de código, `Ctrl+Enter` commit, `F5` refresh) **remapeáveis** no Settings, com filtro, detecção de conflito e reset por linha

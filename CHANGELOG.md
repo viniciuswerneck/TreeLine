@@ -12,6 +12,10 @@ não case com o `package.json`.
 
 ### Added
 
+- **Pacote `.rpm`** (Fedora/openSUSE) no release, ao lado de `.deb` e
+  AppImage, e receita **AUR** `treeline-git-gui-bin` em `build/aur/PKGBUILD`
+  (reempacota o `.deb`; `scripts/aur-bump.mjs` preenche versão e sha256 a
+  partir do `SHA256SUMS` da release).
 - **Estados vazios com próximo passo**: File Status explica o que fazer
   ("Nada em stage ainda — marque arquivos ou use Stage All", "Tudo em stage —
   escreva a mensagem e faça Commit (Ctrl+Enter)", "Working tree limpa") e o
@@ -44,6 +48,8 @@ não case com o `package.json`.
 
 ### Changed
 
+- O `.deb` e o `.rpm` passam a depender de `git >= 2.40` (antes o `.deb` não
+  declarava o git, embora o app não funcione sem ele).
 - **Store do renderer dividido em slices** (plano 10.6): `store.ts` caiu de
   ~1.7k para 390 linhas; tipos em `store/types.ts`, helpers em
   `store/helpers.ts` e 7 slices em `store/slices/` (working copy, sync, ops e

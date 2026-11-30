@@ -39,10 +39,24 @@ Outras alternativas que as pessoas comparam: GitKraken, GitHub Desktop (sem vers
 Baixe o `.deb` ou o `.AppImage` na página de **Releases** e instale:
 
 ```bash
-sudo apt install ./treeline-git-gui_0.6.16_amd64.deb
+sudo apt install ./treeline-git-gui_0.7.0_amd64.deb
 ```
 
 Requisito: `git >= 2.40`. Opcional: `git-lfs`, `git-flow`.
+
+### Fedora / openSUSE (`.rpm`)
+
+```bash
+sudo dnf install ./treeline-git-gui-0.7.0.x86_64.rpm
+```
+
+### Arch Linux (AUR)
+
+A receita `treeline-git-gui-bin` fica em [`build/aur/PKGBUILD`](build/aur/PKGBUILD) (reempacota o `.deb` oficial):
+
+```bash
+cd build/aur && makepkg -si
+```
 
 ## Desenvolver
 

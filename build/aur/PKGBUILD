@@ -1,0 +1,28 @@
+# Maintainer: TreeLine Contributors <contact@treeline.dev>
+#
+# Pacote AUR "-bin": reempacota o .deb oficial publicado no GitHub Releases.
+# Atualizar a cada release: `node scripts/aur-bump.mjs <versão> <SHA256SUMS>`
+# (preenche pkgver e sha256sums) e depois `makepkg --printsrcinfo > .SRCINFO`.
+pkgname=treeline-git-gui-bin
+pkgver=0.6.17
+pkgrel=1
+pkgdesc='Git GUI for Linux with a familiar classic desktop workflow'
+arch=('x86_64')
+url='https://github.com/viniciuswerneck/TreeLine'
+license=('MIT')
+depends=('git>=2.40' 'gtk3' 'libnotify' 'nss' 'libxss' 'libxtst' 'xdg-utils' 'at-spi2-core' 'util-linux-libs' 'libsecret' 'alsa-lib')
+optdepends=('git-lfs: Git LFS support' 'gitflow-avh: git-flow support' 'openssh: SSH remotes')
+provides=('treeline-git-gui')
+conflicts=('treeline-git-gui')
+options=('!strip' '!debug')
+source=("treeline-git-gui_${pkgver}_amd64.deb::${url}/releases/download/v${pkgver}/treeline-git-gui_${pkgver}_amd64.deb")
+sha256sums=('SKIP')
+
+package() {
+  bsdtar -xf data.tar.* -C "${pkgdir}"
+  # O .deb instala o binário via update-alternatives no postinst; aqui o link é direto.
+  install -d "${pkgdir}/usr/bin"
+  ln -sf /opt/TreeLine/treeline-git-gui "${pkgdir}/usr/bin/treeline-git-gui"
+  chmod 4755 "${pkgdir}/opt/TreeLine/chrome-sandbox" 2>/dev/null || true
+  install -Dm644 "${pkgdir}/opt/TreeLine/LICENSE.electron.txt" "${pkgdir}/usr/share/licenses/${pkgname}/LICENSE.electron.txt" 2>/dev/null || true
+}

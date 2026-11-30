@@ -21,8 +21,39 @@ linux:
   target:
     - deb
     - AppImage
+    - rpm
 deb:
   packageCategory: devel
   # "treeline" ja e um pacote do Ubuntu universe (gerenciador de dados, v3.1.5).
   # Nome proprio evita sobrescrever/remover aquele pacote no dpkg.
   packageName: treeline-git-gui
+  # Lista própria SUBSTITUI a padrão: repete as libs do Electron + git >= 2.40.
+  depends:
+    - libgtk-3-0
+    - libnotify4
+    - libnss3
+    - libxss1
+    - libxtst6
+    - xdg-utils
+    - libatspi2.0-0
+    - libuuid1
+    - libsecret-1-0
+    - git (>= 1:2.40)
+rpm:
+  packageCategory: Development/Tools
+  # Outras apps Electron trazem o mesmo binário (mesmo build-id): sem isto o
+  # dnf recusa instalar dois pacotes donos de /usr/lib/.build-id/<hash>.
+  fpm:
+    - --rpm-rpmbuild-define=_build_id_links none
+  # Lista própria SUBSTITUI a padrão do electron-builder: repete as libs do
+  # Electron e acrescenta o git (runtime obrigatório).
+  depends:
+    - gtk3
+    - libnotify
+    - nss
+    - libXScrnSaver
+    - libXtst
+    - xdg-utils
+    - at-spi2-core
+    - libuuid
+    - git >= 2.40
