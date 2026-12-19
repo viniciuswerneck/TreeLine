@@ -11,7 +11,7 @@ import { repoOpsSlice } from './store/slices/repoOps'
 import { loadTheme } from './themes'
 import { loadLang } from './i18n'
 import { SYNC_IDLE } from './sync-state'
-import type { BranchInfo, FlowType, RebasePlanEntry, RemoteBranchInfo, RepoStatus, ResetMode } from '../shared/types'
+import type { BranchInfo, FlowType, IgnoreKind, RebasePlanEntry, RemoteBranchInfo, RepoStatus, ResetMode } from '../shared/types'
 export type { SyncPhase, SyncState } from './sync-state'
 
 export type { ConfirmState, ContextMenuState, DialogKind, SelectedFile } from './store/types'
@@ -307,6 +307,17 @@ export const dialogOps = {
     useStore.getState().runOp((repo, lang) => window.treeline.renameBranch(repo, oldName, newName, lang)),
   deleteBranch: (name: string, force: boolean) =>
     useStore.getState().runOp((repo, lang) => window.treeline.deleteBranch(repo, name, force, lang)),
+  deleteRemoteBranch: (name: string, repo: string) =>
+    useStore.getState().runOp((r, lang) => window.treeline.deleteRemoteBranch(r, name, lang), repo),
+  ignorePath: async (path: string, kind: IgnoreKind) => {
+    const repo = useStore.getState().current
+    const ok = await useStore.getState().runOp((r, lang) => window.treeline.ignorePath(r, path, kind, lang))
+    // O arquivo some da lista; mostra a regra criada no diff do .gitignore.
+    if (ok && useStore.getState().current === repo) {
+      await useStore.getState().selectFile({ path: '.gitignore', staged: false })
+    }
+    return ok
+  },
   mergeBranch: (ref: string, noFf: boolean) =>
     useStore.getState().runOp((repo, lang) => window.treeline.mergeBranch(repo, ref, noFf, lang)),
   mergeContinue: () =>

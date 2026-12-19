@@ -1,9 +1,10 @@
 import { ArrowLeft, Maximize2, Minimize2, RefreshCw, Sparkles } from 'lucide-react'
 import { forwardRef, useEffect, useState } from 'react'
-import { useStore } from '../store'
+import { dialogOps, useStore } from '../store'
 import { useAiStore } from '../ai-store'
 import type { DictKey } from '../i18n'
 import { formatDateTime } from '../lib/date'
+import { ignoreOptions } from '../lib/ignore'
 import DiffViewer, { loadDiffMode, saveDiffMode, type DiffMode } from './DiffViewer'
 import { RefBadge, visibleRefs } from './HistoryGraph'
 
@@ -297,6 +298,13 @@ const DetailsPanel = forwardRef<HTMLTextAreaElement>(function DetailsPanel(_, co
         { label: tr('menu.reveal'), onClick: () => void revealRepoFile(path) },
         { label: tr('menu.blame'), onClick: () => { void loadBlame(path); openDlg('blame') } },
         { label: tr('menu.fileHistory'), onClick: () => { void loadFileHistory(path); openDlg('fileHistory') } },
+        ...(tracked
+          ? []
+          : ignoreOptions(path).map((o, i) => ({
+              label: tr(`menu.ignore.${o.kind}`, { n: o.target }),
+              sepBefore: i === 0,
+              onClick: () => void dialogOps.ignorePath(path, o.kind)
+            }))),
         ...(conflicted
           ? []
           : [

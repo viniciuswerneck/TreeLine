@@ -21,6 +21,7 @@ import RebaseDialog from './components/RebaseDialog'
 import RebaseInteractiveDialog from './components/RebaseInteractiveDialog'
 import ReflogDialog from './components/ReflogDialog'
 import RemotesDialog from './components/RemotesDialog'
+import GitignoreDialog from './components/GitignoreDialog'
 import LfsDialog from './components/LfsDialog'
 import ResetDialog from './components/ResetDialog'
 import SettingsDialog from './components/SettingsDialog'
@@ -250,6 +251,7 @@ export default function App() {
       {dialog === 'custom' && <CustomActionsDialog />}
       {dialog === 'lfs' && <LfsDialog />}
       {dialog === 'codeSearch' && <CodeSearchDialog />}
+      {dialog === 'gitignore' && <GitignoreDialog />}
       {dialog === 'upstream' && <UpstreamDialog />}
       <AiAssistDialog />
       <CommandPalette />

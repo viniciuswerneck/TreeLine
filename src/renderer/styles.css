@@ -845,6 +845,11 @@ body {
   border: 1px solid var(--border-line); border-radius: var(--radius-sm); padding: 4px 8px;
 }
 .dlg-hint { font-size: 12px; color: var(--text-2); margin: 0 0 12px; }
+.ignore-editor {
+  width: 100%; box-sizing: border-box; min-height: 280px; resize: vertical; padding: 8px;
+  font: 12.5px/1.5 ui-monospace, "Ubuntu Mono", monospace; color: var(--text-1);
+  background: var(--bg-app); border: 1px solid var(--border-line); border-radius: var(--radius-sm);
+}
 .dlg-error { font-size: 12px; color: var(--danger, #e5484d); margin: 0 0 12px; }
 .field-row { display: flex; gap: 8px; }
 .field-row .field { flex: 1; min-width: 0; }

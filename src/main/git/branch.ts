@@ -5,9 +5,10 @@ import { ipcMain } from 'electron'
 import { simpleGit } from './git'
 import { mx, asLang } from '../messages'
 import { tagError } from '../../shared/sync-errors'
-import { enqueue, readOp } from './runner'
+import { enqueue, readOp, runGitCancellable } from './runner'
 import { assertRefName, assertSafeRef } from './validate'
 import { backupBundle } from './backup'
+import { friendlySyncError } from './helpers'
 
 ipcMain.handle('treeline:createBranch', (_event, repo: string, name: string, from: string, checkout: boolean, lang?: unknown) =>
   enqueue(repo, async () => {
@@ -91,6 +92,39 @@ ipcMain.handle('treeline:deleteBranch', (_event, repo: string, name: string, for
   })
 )
 
+ipcMain.handle('treeline:deleteRemoteBranch', (_event, repo: string, remoteBranch: string, lang?: unknown) =>
+  enqueue(repo, async (): Promise<void> => {
+    const l = asLang(lang)
+    const rb = remoteBranch.trim()
+    assertSafeRef(rb, l)
+    const git = simpleGit(repo)
+    // O nome do remoto pode ter `/`: vale o mais longo que casa, não o 1º slash.
+    const remote = (await git.raw(['remote']))
+      .split('\n')
+      .filter((r) => r && rb.startsWith(`${r}/`))
+      .sort((a, b) => b.length - a.length)[0]
+    if (!remote) throw new Error(mx(l, 'nameInvalid', { x: rb }))
+    const branch = rb.slice(remote.length + 1)
+    assertRefName(branch, l)
+    const head = await git.raw(['symbolic-ref', '--quiet', `refs/remotes/${remote}/HEAD`]).catch(() => '')
+    if (branch === 'HEAD' || head.trim() === `refs/remotes/${rb}`) {
+      throw new Error(tagError('handled', mx(l, 'remoteBranchDefault', { x: rb })))
+    }
+    const hash = (await git.raw(['rev-parse', '--verify', `refs/remotes/${rb}`])).trim()
+    await backupBundle(repo)
+    const ref = `refs/heads/${branch}`
+    try {
+      // Lease com o hash que o usuário vê: commit novo no remoto = recusa.
+      await runGitCancellable(repo, 'Push', ['push', `--force-with-lease=${ref}:${hash}`, remote, `:${ref}`], l)
+    } catch (e) {
+      if (/stale info/i.test(e instanceof Error ? e.message : String(e))) {
+        throw new Error(tagError('handled', mx(l, 'remoteBranchStale', { x: rb })), { cause: e })
+      }
+      throw friendlySyncError('Push', e, l)
+    }
+  })
+)
+
 ipcMain.handle('treeline:getBranches', (_event, repo: string) =>
   // READ: fora da fila de escrita (refresh não trava em sync longa).
   readOp(async (): Promise<import('../../shared/types').BranchInfo[]> => {
@@ -128,11 +162,13 @@ ipcMain.handle('treeline:getRemoteBranches', (_event, repo: string) =>
   // READ: fora da fila de escrita (refresh não trava em sync longa).
   readOp(async (): Promise<import('../../shared/types').RemoteBranchInfo[]> => {
     const raw = await simpleGit(repo).raw(['branch', '-r'])
+    // `origin/HEAD -> origin/main` aponta a branch padrão de cada remoto.
+    const defaults = new Set([...raw.matchAll(/^\s*\S+\/HEAD -> (\S+)/gm)].map((m) => m[1]))
     return raw.split('\n').flatMap((line) => {
       const name = line.trim()
       if (!name || name.includes('->')) return []
       const slash = name.indexOf('/')
-      return [{ name, remote: slash > 0 ? name.slice(0, slash) : 'origin' }]
+      return [{ name, remote: slash > 0 ? name.slice(0, slash) : 'origin', isDefault: defaults.has(name) }]
     })
   })
 )

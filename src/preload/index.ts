@@ -150,6 +150,13 @@ const api: TreeLineAPI = {
     ipcRenderer.invoke('treeline:checkoutTag', repo, tag, lang),
   renameBranch: (repo: string, oldName: string, newName: string, lang?: string) =>
     ipcRenderer.invoke('treeline:renameBranch', repo, oldName, newName, lang),
+  deleteRemoteBranch: (repo: string, remoteBranch: string, lang?: string) =>
+    ipcRenderer.invoke('treeline:deleteRemoteBranch', repo, remoteBranch, lang),
+  readGitignore: (repo: string, lang?: string) => ipcRenderer.invoke('treeline:readGitignore', repo, lang),
+  writeGitignore: (repo: string, content: string, expected: string | null, lang?: string) =>
+    ipcRenderer.invoke('treeline:writeGitignore', repo, content, expected, lang),
+  ignorePath: (repo: string, path: string, kind: import('../shared/types').IgnoreKind, lang?: string) =>
+    ipcRenderer.invoke('treeline:ignorePath', repo, path, kind, lang),
   deleteBranch: (repo: string, name: string, force: boolean, lang?: string) =>
     ipcRenderer.invoke('treeline:deleteBranch', repo, name, force, lang),
   getMergeState: (repo: string) => ipcRenderer.invoke('treeline:getMergeState', repo),

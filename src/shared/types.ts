@@ -46,6 +46,17 @@ export interface RemoteBranchInfo {
   name: string
   /** ex: "origin" */
   remote: string
+  /** Branch padrão do remoto (alvo de `<remote>/HEAD`), quando conhecida. */
+  isDefault: boolean
+}
+
+/** Alcance da regra criada a partir de um arquivo não rastreado. */
+export type IgnoreKind = 'file' | 'ext' | 'folder'
+
+export interface IgnoreResult {
+  rule: string
+  /** false: a regra já estava no .gitignore. */
+  added: boolean
 }
 
 /** Um hunk de `git diff --unified=3` (para stage/discard por hunk/linha). */
@@ -549,6 +560,12 @@ export interface TreeLineAPI {
   checkoutRemote(repo: string, remoteBranch: string, lang?: string): Promise<void>
   checkoutTag(repo: string, tag: string, lang?: string): Promise<void>
   renameBranch(repo: string, oldName: string, newName: string, lang?: string): Promise<void>
+  deleteRemoteBranch(repo: string, remoteBranch: string, lang?: string): Promise<void>
+  /** Conteúdo do .gitignore da raiz; null se não existe. */
+  readGitignore(repo: string, lang?: string): Promise<string | null>
+  /** Recusa se o conteúdo em disco não for mais `expected`. */
+  writeGitignore(repo: string, content: string, expected: string | null, lang?: string): Promise<void>
+  ignorePath(repo: string, path: string, kind: IgnoreKind, lang?: string): Promise<IgnoreResult>
   deleteBranch(repo: string, name: string, force: boolean, lang?: string): Promise<void>
   // Merge
   getMergeState(repo: string): Promise<OpState>

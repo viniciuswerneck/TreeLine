@@ -33,6 +33,7 @@ import '../src/main/git/conflict'
 import '../src/main/git/lfs'
 import '../src/main/git/submodule'
 import '../src/main/git/worktree'
+import '../src/main/git/ignore'
 import '../src/main/git/search'
 import '../src/main/git/pr'
 

@@ -1,5 +1,5 @@
 import { X } from 'lucide-react'
-import { useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { useStore } from '../store'
 import { useFocusTrap } from '../lib/a11y'
 
@@ -8,12 +8,22 @@ import { useFocusTrap } from '../lib/a11y'
  * Sucesso fecha via `run` (só fecha quando a op retorna true).
  * Tab circula dentro (focus trap) e Esc fecha só se este for o overlay de cima.
  */
-export default function Dialog({ title, wide, children }: { title: string; wide?: boolean; children: React.ReactNode }) {
-  const closeDlg = useStore((s) => s.closeDlg)
+export default function Dialog({ title, wide, beforeClose, children }: {
+  title: string
+  wide?: boolean
+  /** Guarda de fechamento por Esc/X/backdrop (ex.: rascunho não salvo): false mantém aberto. */
+  beforeClose?: () => Promise<boolean>
+  children: React.ReactNode
+}) {
+  const forceClose = useStore((s) => s.closeDlg)
   const error = useStore((s) => s.error)
   const tr = useStore((s) => s.tr)
   const modalRef = useRef<HTMLDivElement>(null)
   useFocusTrap(modalRef)
+  const closeDlg = useCallback((): void => {
+    if (!beforeClose) forceClose()
+    else void beforeClose().then((ok) => { if (ok) forceClose() })
+  }, [beforeClose, forceClose])
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent): void => {

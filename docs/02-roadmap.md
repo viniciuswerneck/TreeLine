@@ -78,7 +78,8 @@ Fora de 1.x: Jira nativo, Hg, AI commit.
 | Graph + History + Search | 1 | ☑ (estilo SourceTree: branches irmãos em colunas próprias até o pai; paridade GitGraph: dots cheios, split/join, spine-first + steal, datas absolutas em `dd/MM/yyyy HH:mm`, badges por branch, avatares, compare 2 commits, blame/file-history; combo de branches com busca + remotos; virtualização validada com 10.000 commits a 58fps) |
 | Stage arquivo/hunk/linha | 1-2 | ☑ (arquivo + all + hunk + linha via `git apply`, discard por hunk; painéis Unstaged/Staged maximizados em 2 linhas com diff embaixo e auto-seleção; untracked mostra a fonte como diff sintético; **filtro de arquivos + multi-seleção** com lote stage/unstage em **um único** comando git) |
 | Commit/Amend/Push/Pull/Fetch | 1 | ☑ (com toast, timeout, pull com modo ff-only/rebase/merge, `--force-with-lease` explícito com confirmação; erro de sync com botões de próximo passo) |
-| Branch/Merge/Tag | 1-2 | ☑ (dialogs + sidebar detalhada; revert e reset direto ok; checkout de branch/remota/tag com HEAD marcado) |
+| Branch/Merge/Tag | 1-2 | ☑ (dialogs + sidebar detalhada; revert e reset direto ok; checkout de branch/remota/tag com HEAD marcado; apagar branch remota com lease + backup) |
+| Ignorar arquivos (`.gitignore`) | 8.10 | ☑ (menu do arquivo não rastreado: arquivo/extensão/pasta; editor do `.gitignore` da raiz pela paleta) |
 | Stash/Cherry-pick/Revert | 2 | ☑ (stash + cherry-pick + revert com confirmação) |
 | Conflito Ours/Theirs | 2 | ☑ (ours/theirs por arquivo na conflict-bar + menu; continue/abort) |
 | Resolvedor 3 vias (WinMerge/Merge Editor) | 3 | ☑ (3 colunas A|Result|B de altura cheia, toolbar com ▲▼ + contador + seletor A/B/Ambos/Nenhum, toggle da coluna Result, CodeMirror 6, rerere opt-in no Settings; E2E das 5 operações: merge, rebase, cherry-pick, revert, stash) |

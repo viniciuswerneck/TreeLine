@@ -12,6 +12,13 @@ não case com o `package.json`.
 
 ### Added
 
+- **Apagar branch remota**: botão direito na branch remota → "Apagar do
+  remoto…", com confirmação e backup `git bundle`. Usa `--force-with-lease`: se
+  o remoto tem commits ainda não baixados, nada é apagado e o app pede um
+  Fetch. A branch padrão do remoto não oferece a opção; a local é mantida.
+- **Editar `.gitignore`**: botão direito em arquivo não rastreado ignora o
+  arquivo, a extensão ou a pasta; "Editar .gitignore…" na paleta (`Ctrl+K`)
+  abre um editor que não sobrescreve mudanças feitas fora do app.
 - **Snap (loja do Ubuntu)**: `snapcraft.yaml` atualizado (versão lida do
   `package.json`, grade `stable`, descrição e links) e job `snap` no workflow
   de release, que gera o `.snap` e publica no canal `stable` quando o secret

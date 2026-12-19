@@ -181,11 +181,11 @@
 | 8.7 | Merge com squash/no-commit/estratégias | Fluxos de PR | 🟡 | [ ] |
 | 8.8 | Cherry-pick em faixa e com `-x` | Portar vários commits | 🟡 | [ ] |
 | 8.9 | Submódulos: adicionar/remover/sincronizar | Além do "update" atual | 🟡 | [ ] |
-| 8.10 | Editar `.gitignore` pelo app | Evitar terminal | 🟢 | [ ] |
+| 8.10 | Editar `.gitignore` pelo app | Evitar terminal | 🟢 | [x] |
 | 8.11 | Blame na lateral do código (inline) | Ver autoria sem modal | 🟡 | [ ] |
 | 8.12 | Abas no detalhe do commit (Resumo/Arquivos/Diff/Blame) | Organização estilo SourceTree | 🟡 | [ ] |
 | 8.13 | Feedback de hooks (pre-commit) | Entender bloqueios | 🟡 | [x] |
-| 8.14 | Apagar branch remota | Limpeza de remoto | 🟢 | [ ] |
+| 8.14 | Apagar branch remota | Limpeza de remoto | 🟢 | [x] |
 
 **Resultado esperado:** paridade real com SourceTree para trabalho avançado.
 

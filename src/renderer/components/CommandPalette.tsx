@@ -32,6 +32,7 @@ export default function CommandPalette() {
   const openSettings = useStore((s) => s.openSettings)
   const toggleTerminal = useStore((s) => s.toggleTerminal)
   const toggleSidebar = useStore((s) => s.toggleSidebar)
+  const current = useStore((s) => s.current)
   const tr = useStore((s) => s.tr)
   const shortcuts = useStore((s) => s.shortcuts)
   const openRepoDialog = useStore((s) => s.openDialog)
@@ -86,6 +87,8 @@ export default function CommandPalette() {
       { label: tr('pal.remotes'), hint: 'dialog', run: () => openDlg('remotes') },
       { label: tr('pal.reset'), hint: 'dialog', run: () => openDlg('reset') },
       { label: tr('pal.rebaseInteractive'), hint: 'dialog', run: () => openDlg('rebaseInteractive') },
+      // Sem repo aberto não há .gitignore para editar.
+      ...(current ? [{ label: tr('pal.gitignore'), hint: 'dialog', run: () => openDlg('gitignore') }] : []),
       { label: tr('pal.codeSearch'), hint: 'dialog', keys: 'codeSearch', run: () => openDlg('codeSearch') },
       { label: tr('pal.gotoFile'), hint: 'view', keys: 'gotoFile', run: () => useStore.getState().setGoToFileOpen(true) },
       { label: tr('pal.openPR'), hint: 'remote', run: dialogOps.openPR },
@@ -107,7 +110,7 @@ export default function CommandPalette() {
       { label: tr('pal.settings'), hint: 'view', run: openSettings },
       { label: tr('common.refresh'), hint: 'view', keys: 'refresh', run: refresh }
     ],
-    [custom, doFetch, doPull, doPush, doPushForce, openDlg, openRepoDialog, openSettings, refresh, stageAll, toggleSidebar, toggleTerminal, tr, unstageAll]
+    [current, custom, doFetch, doPull, doPush, doPushForce, openDlg, openRepoDialog, openSettings, refresh, stageAll, toggleSidebar, toggleTerminal, tr, unstageAll]
   )
 
   const filtered = useMemo(() => {

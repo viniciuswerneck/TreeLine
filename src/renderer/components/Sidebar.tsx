@@ -146,6 +146,13 @@ export default function Sidebar() {
     openMenu(e.clientX, e.clientY, items)
   }
 
+  const deleteRemote = async (name: string): Promise<void> => {
+    // Repo capturado antes da confirmação: trocar de aba não muda o alvo.
+    if (!current) return
+    const ok = await confirmAction(tr('remoteBranch.delT'), tr('remoteBranch.delM', { n: name }), tr('remoteBranch.delD'), tr('dlg.delete'))
+    if (ok) await dialogOps.deleteRemoteBranch(name, current)
+  }
+
   return (
     <div className={`sidebar${collapsed ? ' collapsed' : ''}`}>
       <button
@@ -319,7 +326,10 @@ export default function Sidebar() {
                     setRefPreset(r.name)
                     openDlg('branch')
                   }
-                }
+                },
+                ...(r.isDefault
+                  ? []
+                  : [{ label: tr('remoteBranch.del'), danger: true, onClick: () => void deleteRemote(r.name) }])
               ])
             }}
           >
