@@ -7,7 +7,7 @@ import type { ShortcutAction } from '../shortcuts'
 import type { SyncState } from '../sync-state'
 import type { PullMode } from '../../shared/sync-errors'
 import type { MenuItem } from '../menu-types'
-import type { BlameLine, BranchDetail, BranchInfo, CodeSearchChange, CodeSearchGroup, CodeSearchOptions, CodeSearchProgress, CodeSearchStats, CompareSummary, CommitDetail, CommitInfo, ConflictFile, ConflictOp, ConflictSide, CredentialHelperInfo, FileHistoryEntry, GitIdentity, HunkInfo, LfsInfo, OpState, ReflogEntry, RemoteBranchInfo, RemoteInfo, RepoStatus, ResetMode, StashInfo, SubmoduleInfo, TagInfo, WorktreeInfo } from '../../shared/types'
+import type { BlameLine, BranchDetail, BranchInfo, CodeSearchChange, CodeSearchGroup, CodeSearchOptions, CodeSearchProgress, CodeSearchStats, CompareSummary, CommitDetail, CommitInfo, CommitOptions, ConflictFile, ConflictOp, ConflictSide, CredentialHelperInfo, FileHistoryEntry, GitIdentity, HunkInfo, LfsInfo, OpState, ReflogEntry, RemoteBranchInfo, RemoteInfo, RepoStatus, ResetMode, StashInfo, SubmoduleInfo, TagInfo, WorktreeInfo } from '../../shared/types'
 
 export type DialogKind =
   | 'branch' | 'merge' | 'stash' | 'tag' | 'rebase'
@@ -49,6 +49,7 @@ export interface TreeLineState {
   hunks: HunkInfo[]
   message: string
   amend: boolean
+  commitOpts: CommitOptions
   loading: boolean
   error: string | null
   filter: string
@@ -72,6 +73,7 @@ export interface TreeLineState {
   selectFile: (f: SelectedFile | null) => Promise<void>
   setMessage: (m: string) => void
   setAmend: (a: boolean) => void
+  setCommitOpts: (patch: Partial<CommitOptions>) => void
   setFilter: (f: string) => void
   setBranchFilter: (f: 'all' | 'current') => Promise<void>
   setBranchSel: (sel: string[]) => Promise<void>

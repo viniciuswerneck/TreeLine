@@ -3,8 +3,10 @@
 
 import { join } from 'node:path'
 import { ipcMain, shell } from 'electron'
+import type { CommitOptions } from '../../shared/types'
 import { simpleGit } from './git'
 import { mx, asLang } from '../messages'
+import { tagError } from '../../shared/sync-errors'
 import { enqueue } from './runner'
 import { assertSafeRef, relPathSafe } from './validate'
 import { backupBundle } from './backup'
@@ -71,15 +73,29 @@ ipcMain.handle('treeline:unstageFiles', (_event, repo: string, files: unknown) =
   })
 )
 
-ipcMain.handle('treeline:commit', (_event, repo: string, message: string, amend?: boolean, lang?: unknown) =>
+ipcMain.handle('treeline:commit', (_event, repo: string, message: string, amend?: boolean, lang?: unknown, opts?: CommitOptions) =>
   enqueue(repo, async () => {
     const l = asLang(lang)
     if (!message.trim()) throw new Error(mx(l, 'commitEmpty'))
     // simple-git não rejeita commit sem nada em stage (vira no-op silencioso).
     const st = await simpleGit(repo).status()
     const stagedCount = st.files.filter((f) => f.index !== ' ' && f.index !== '?').length
-    if (stagedCount === 0 && !amend) throw new Error(mx(l, 'nothingStaged'))
-    await simpleGit(repo).commit(message, undefined, amend ? { '--amend': null } : undefined)
+    if (stagedCount === 0 && !amend && !opts?.allowEmpty) throw new Error(mx(l, 'nothingStaged'))
+    const author = opts?.author?.trim()
+    // Sem o formato completo, `--author` vira busca no histórico e usaria outra pessoa.
+    if (author && !/^[^<>\r\n]+ <[^<>\s]+>$/.test(author)) throw new Error(mx(l, 'authorInvalid'))
+    const head = (): Promise<string> => simpleGit(repo).revparse(['HEAD']).catch(() => '')
+    const before = await head()
+    const res = await simpleGit(repo).commit(message, undefined, {
+      ...(amend ? { '--amend': null } : {}),
+      ...(opts?.signoff ? { '--signoff': null } : {}),
+      ...(opts?.noVerify ? { '--no-verify': null } : {}),
+      ...(opts?.allowEmpty ? { '--allow-empty': null } : {}),
+      ...(author ? { '--author': author } : {})
+    })
+    // simple-git só rejeita exit != 0 se houver stderr: hook que barra em
+    // silêncio pareceria sucesso e a UI apagaria o rascunho da mensagem.
+    if (!res.commit && (await head()) === before) throw new Error(tagError('handled', mx(l, 'commitBlocked')))
   })
 )
 

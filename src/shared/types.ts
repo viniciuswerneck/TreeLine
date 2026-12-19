@@ -50,6 +50,14 @@ export interface RemoteBranchInfo {
   isDefault: boolean
 }
 
+export interface CommitOptions {
+  signoff?: boolean
+  noVerify?: boolean
+  allowEmpty?: boolean
+  /** `Nome <email>`; vazio = identidade configurada. */
+  author?: string
+}
+
 /** Alcance da regra criada a partir de um arquivo não rastreado. */
 export type IgnoreKind = 'file' | 'ext' | 'folder'
 
@@ -533,7 +541,7 @@ export interface TreeLineAPI {
   lfsPush(repo: string, lang?: string): Promise<SyncResult>
   lfsTrack(repo: string, pattern: string, lang?: string): Promise<void>
   lfsUntrack(repo: string, pattern: string, lang?: string): Promise<void>
-  commit(repo: string, message: string, amend?: boolean, lang?: string): Promise<void>
+  commit(repo: string, message: string, amend?: boolean, lang?: string, opts?: CommitOptions): Promise<void>
   push(repo: string, lang?: string): Promise<SyncResult>
   /** `mode`: 'ff-only' (padrão) | 'rebase' | 'merge' — ver `shared/sync-errors.ts`. */
   pull(repo: string, lang?: string, mode?: string): Promise<SyncResult>

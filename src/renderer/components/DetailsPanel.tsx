@@ -5,6 +5,7 @@ import { useAiStore } from '../ai-store'
 import type { DictKey } from '../i18n'
 import { formatDateTime } from '../lib/date'
 import { ignoreOptions } from '../lib/ignore'
+import CommitOptions from './CommitOptions'
 import DiffViewer, { loadDiffMode, saveDiffMode, type DiffMode } from './DiffViewer'
 import { RefBadge, visibleRefs } from './HistoryGraph'
 
@@ -139,6 +140,7 @@ const DetailsPanel = forwardRef<HTMLTextAreaElement>(function DetailsPanel(_, co
   const stageAll = useStore((s) => s.stageAll)
   const unstageAll = useStore((s) => s.unstageAll)
   const setMessage = useStore((s) => s.setMessage)
+  const allowEmpty = useStore((s) => !!s.commitOpts.allowEmpty)
   const setAmend = useStore((s) => s.setAmend)
   const fileFilter = useStore((s) => s.fileFilter)
   const setFileFilter = useStore((s) => s.setFileFilter)
@@ -167,7 +169,7 @@ const DetailsPanel = forwardRef<HTMLTextAreaElement>(function DetailsPanel(_, co
   const markedS = marked.filter((k) => k.startsWith('s:')).length
   // Sem nada em stage (e sem Amend), Commit não tem o que fazer:
   // desabilita em vez de deixar estourar erro.
-  const canCommit = message.trim().length > 0 && (allStaged.length > 0 || amend)
+  const canCommit = message.trim().length > 0 && (allStaged.length > 0 || amend || allowEmpty)
 
   const selectedCommit = useStore((s) => s.selectedCommit)
   const commitDetail = useStore((s) => s.commitDetail)
@@ -726,6 +728,7 @@ const DetailsPanel = forwardRef<HTMLTextAreaElement>(function DetailsPanel(_, co
           <label>
             <input type="checkbox" checked={amend} onChange={(e) => setAmend(e.target.checked)} /> {tr('det.amend')}
           </label>
+          <CommitOptions />
           {aiInstalled && aiEnabled && current && allStaged.length > 0 && (
             <>
               <button

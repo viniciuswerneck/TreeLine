@@ -11,6 +11,7 @@ import { repoOpsSlice } from './store/slices/repoOps'
 import { loadTheme } from './themes'
 import { loadLang } from './i18n'
 import { SYNC_IDLE } from './sync-state'
+import { signoffOf } from './lib/signoff'
 import type { BranchInfo, FlowType, IgnoreKind, RebasePlanEntry, RemoteBranchInfo, RepoStatus, ResetMode } from '../shared/types'
 export type { SyncPhase, SyncState } from './sync-state'
 
@@ -97,6 +98,7 @@ moveTab: (from, to) => {
   hunks: [],
   message: '',
   amend: false,
+  commitOpts: {},
   loading: false,
   error: null,
   filter: '',
@@ -159,7 +161,8 @@ sync: SYNC_IDLE,
     } catch {
       /* ignora */
     }
-    set({ current: path, openTabs: tabs, status: null, commits: [], branches: [], branchSel: [], branchesDetailed: [], remoteBranches: [], stashes: [], tags: [], remotes: [], reflog: [], mergeState: { inProgress: false }, rebaseState: { inProgress: false }, pickState: { inProgress: false }, revertState: { inProgress: false }, worktree: null, lfs: null, submodules: [], selectedFile: null, diff: '', hunks: [], error: null, selectedCommit: null, commitDetail: null, commitDiff: '', blame: [], blameFile: null, blameLoading: false, fileHistory: [], fileHistoryPath: null, fhistLoading: false, compareA: null, compareB: null, compare: null, dialog: null, confirmState: null, filter: '', fileFilter: '', marked: [], branchFilter: 'all', resolverOpen: false, conflictFiles: [], conflictIndex: 0, conflictLoading: false, conflictOp: null, rerere: false, flowInstalled: false, sync: SYNC_IDLE, syncRepo: null, busy: false })
+    // Autor/no-verify de um repo nunca vazam para outro.
+    set({ current: path, commitOpts: { signoff: signoffOf(path) }, openTabs: tabs, status: null, commits: [], branches: [], branchSel: [], branchesDetailed: [], remoteBranches: [], stashes: [], tags: [], remotes: [], reflog: [], mergeState: { inProgress: false }, rebaseState: { inProgress: false }, pickState: { inProgress: false }, revertState: { inProgress: false }, worktree: null, lfs: null, submodules: [], selectedFile: null, diff: '', hunks: [], error: null, selectedCommit: null, commitDetail: null, commitDiff: '', blame: [], blameFile: null, blameLoading: false, fileHistory: [], fileHistoryPath: null, fhistLoading: false, compareA: null, compareB: null, compare: null, dialog: null, confirmState: null, filter: '', fileFilter: '', marked: [], branchFilter: 'all', resolverOpen: false, conflictFiles: [], conflictIndex: 0, conflictLoading: false, conflictOp: null, rerere: false, flowInstalled: false, sync: SYNC_IDLE, syncRepo: null, busy: false })
     await window.treeline.addRecent(path)
     await get().refresh()
   },

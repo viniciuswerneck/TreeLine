@@ -99,6 +99,8 @@ export const STR: Record<string, Record<UILang, string>> = {
   pathOutOfRepo: { en: 'Path outside the repository: {p}', pt: 'Caminho fora do repositório: {p}', es: 'Ruta fuera del repositorio: {p}' },
   unsafeRef: { en: 'Unsafe reference rejected: {x}', pt: 'Referência insegura rejeitada: {x}', es: 'Referencia insegura rechazada: {x}' },
   commitEmpty: { en: 'Nothing to commit — stage some changes first.', pt: 'Nada para commitar — faça stage das mudanças antes.', es: 'Nada que commitear — haz stage de los cambios antes.' },
+  commitBlocked: { en: 'Nothing was committed: a hook (pre-commit or commit-msg) probably blocked it without explaining why.', pt: 'O commit não foi feito: provavelmente um hook (pre-commit ou commit-msg) barrou sem explicar o motivo.', es: 'No se hizo el commit: probablemente un hook (pre-commit o commit-msg) lo bloqueó sin explicar el motivo.' },
+  authorInvalid: { en: 'Invalid author. Use the format Name <email>.', pt: 'Autor inválido. Use o formato Nome <email>.', es: 'Autor no válido. Usa el formato Nombre <email>.' },
   nothingStaged: { en: 'Nothing staged to commit.', pt: 'Nada em stage para commitar.', es: 'Nada en stage para commitear.' },
   commitNotFound: { en: 'Commit not found.', pt: 'Commit não encontrado.', es: 'Commit no encontrado.' },
   noTerminal: { en: 'No terminal available on this system.', pt: 'Sem terminal disponível neste sistema.', es: 'Sin terminal disponible en este sistema.' },

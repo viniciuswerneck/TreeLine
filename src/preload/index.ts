@@ -74,8 +74,8 @@ const api: TreeLineAPI = {
     ipcRenderer.on('treeline:searchProgress', fn)
     return () => ipcRenderer.removeListener('treeline:searchProgress', fn)
   },
-  commit: (repo: string, message: string, amend?: boolean, lang?: string) =>
-    ipcRenderer.invoke('treeline:commit', repo, message, amend, lang),
+  commit: (repo: string, message: string, amend?: boolean, lang?: string, opts?: import('../shared/types').CommitOptions) =>
+    ipcRenderer.invoke('treeline:commit', repo, message, amend, lang, opts),
   push: (repo: string, lang?: string) => ipcRenderer.invoke('treeline:push', repo, lang),
   pull: (repo: string, lang?: string, mode?: string) => ipcRenderer.invoke('treeline:pull', repo, lang, mode),
   fetch: (repo: string, lang?: string) => ipcRenderer.invoke('treeline:fetch', repo, lang),

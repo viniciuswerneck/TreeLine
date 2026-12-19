@@ -19,6 +19,9 @@ não case com o `package.json`.
 - **Editar `.gitignore`**: botão direito em arquivo não rastreado ignora o
   arquivo, a extensão ou a pasta; "Editar .gitignore…" na paleta (`Ctrl+K`)
   abre um editor que não sobrescreve mudanças feitas fora do app.
+- **Opções de commit**: botão "Opções" ao lado do Amend com signoff (lembrado
+  por repositório), pular hooks (`--no-verify`), commit vazio e autor; as três
+  últimas valem só para o próximo commit.
 - **Snap (loja do Ubuntu)**: `snapcraft.yaml` atualizado (versão lida do
   `package.json`, grade `stable`, descrição e links) e job `snap` no workflow
   de release, que gera o `.snap` e publica no canal `stable` quando o secret
@@ -29,6 +32,8 @@ não case com o `package.json`.
 
 ### Fixed
 
+- **Commit barrado em silêncio**: se um hook recusa o commit sem imprimir nada,
+  o app agora avisa e mantém a mensagem (antes parecia ter dado certo).
 - **Mensagem de commit preservada ao resolver conflitos**: resolver por lado,
   salvar o resultado, resolver todos ou concluir um stash trocava o rascunho da
   mensagem por um aviso ("Resolvido …"). A orientação do stash agora aparece

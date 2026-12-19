@@ -563,6 +563,9 @@ body {
   border: 1px solid var(--border-line); border-radius: var(--radius-sm);
   min-height: 44px; max-height: 110px; padding: 8px; resize: vertical;
 }
+.commit-bar textarea { min-width: 200px; }
+/* Erro longo quebra linha em vez de esmagar o campo da mensagem. */
+.commit-bar .commit-row .error { white-space: normal; max-width: 320px; max-height: 64px; overflow-y: auto; }
 .commit-bar .commit-row { display: flex; align-items: center; gap: 12px; padding-top: 6px; white-space: nowrap; }
 .commit-pane textarea {
   font: inherit; color: var(--text-1); background: var(--bg-app);
@@ -845,6 +848,10 @@ body {
   border: 1px solid var(--border-line); border-radius: var(--radius-sm); padding: 4px 8px;
 }
 .dlg-hint { font-size: 12px; color: var(--text-2); margin: 0 0 12px; }
+.commit-opts { width: 340px; max-width: calc(100vw - 24px); padding: 12px; display: grid; gap: 10px; white-space: normal; }
+.commit-opt { display: flex; gap: 8px; align-items: flex-start; font-size: 12.5px; cursor: pointer; }
+.commit-opt code { color: var(--text-2); font-size: 11px; }
+.commit-opt small { display: block; color: var(--text-2); font-size: 11.5px; }
 .ignore-editor {
   width: 100%; box-sizing: border-box; min-height: 280px; resize: vertical; padding: 8px;
   font: 12.5px/1.5 ui-monospace, "Ubuntu Mono", monospace; color: var(--text-1);

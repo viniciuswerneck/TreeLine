@@ -177,7 +177,7 @@
 | 8.3 | Worktrees (várias pastas/branches) | Trabalhar em paralelo | 🔴 | [ ] |
 | 8.4 | Bisect | Achar commit que quebrou | 🔴 | [ ] |
 | 8.5 | Assinar commits (GPG) e verificar | Times que exigem | 🔴 | [ ] |
-| 8.6 | Opções de commit (signoff, no-verify, autor, allow-empty) | Casos especiais | 🟡 | [ ] |
+| 8.6 | Opções de commit (signoff, no-verify, autor, allow-empty) | Casos especiais | 🟡 | [x] |
 | 8.7 | Merge com squash/no-commit/estratégias | Fluxos de PR | 🟡 | [ ] |
 | 8.8 | Cherry-pick em faixa e com `-x` | Portar vários commits | 🟡 | [ ] |
 | 8.9 | Submódulos: adicionar/remover/sincronizar | Além do "update" atual | 🟡 | [ ] |

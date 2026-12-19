@@ -2,7 +2,8 @@
 // Slice do store (ver `src/renderer/store.ts`): só move código, sem mudar comportamento.
 
 import type { TreeLineState, StoreGet, StoreSet } from '../types'
-import { fail } from '../helpers'
+import { cleanErr, fail } from '../helpers'
+import { saveSignoff } from '../../lib/signoff'
 
 export const workingCopySlice = (set: StoreSet, get: StoreGet) =>
   ({
@@ -22,6 +23,11 @@ export const workingCopySlice = (set: StoreSet, get: StoreGet) =>
 
   setMessage: (m) => set({ message: m }),
   setAmend: (a) => set({ amend: a }),
+  setCommitOpts: (patch) => {
+    const { current, commitOpts } = get()
+    if (current && patch.signoff !== undefined) saveSignoff(current, patch.signoff)
+    set({ commitOpts: { ...commitOpts, ...patch } })
+  },
   setFilter: (f) => set({ filter: f }),
   setBranchFilter: async (f) => {
     // Modos mutuamente exclusivos: "só branch atual" zera a seleção do combo.
@@ -138,13 +144,20 @@ export const workingCopySlice = (set: StoreSet, get: StoreGet) =>
   },
 
   doCommit: async () => {
-    const { current, message, amend, lang } = get()
+    const { current, message, amend, lang, commitOpts } = get()
     if (!current) return
     set({ error: null, busy: true })
     try {
-      const ok = await fail(window.treeline.commit(current, message, amend, lang), (e) => set({ error: e }))
-      if (ok !== null) {
-        set({ message: '', selectedFile: null, diff: '' })
+      const ok = await window.treeline.commit(current, message, amend, lang, commitOpts).then(
+        () => true,
+        (e: unknown) => {
+          set({ error: cleanErr(e, lang) })
+          return false
+        }
+      )
+      if (ok) {
+        // Só o signoff persiste: pular hooks ou trocar autor vale para um commit.
+        set({ message: '', commitOpts: { signoff: get().commitOpts.signoff }, selectedFile: null, diff: '' })
         await get().refresh()
       }
     } finally {
