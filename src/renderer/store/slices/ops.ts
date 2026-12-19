@@ -72,14 +72,12 @@ export const opsSlice = (set: StoreSet, get: StoreGet) =>
   resolveConflictBySide: async (path: string, side: ConflictSide) => {
     const ok = await get().runOp((repo, l) => window.treeline.resolveConflictSide(repo, path, side, l))
     if (!ok) return
-    set({ message: get().tr('cr.applied', { f: path }) })
     await get().advanceAfterResolve(path)
   },
 
   saveConflictResult: async (path: string, content: string, del: boolean) => {
     const ok = await get().runOp((repo, lang) => window.treeline.applyConflictResult(repo, path, content, del, lang))
     if (!ok) return
-    set({ message: del ? get().tr('cr.deleteApplied', { f: path }) : get().tr('cr.applied', { f: path }) })
     await get().advanceAfterResolve(path)
   },
 
@@ -119,7 +117,7 @@ export const opsSlice = (set: StoreSet, get: StoreGet) =>
       // o progresso arquivo a arquivo em vez de tudo sumir de uma vez.
       await get().runOp((repo, l) => window.treeline.resolveConflictSide(repo, p, side, l))
     }
-    set({ conflictFiles: [], conflictIndex: 0, message: get().tr('cr.applied', { f: `${files.length} file(s)` }) })
+    set({ conflictFiles: [], conflictIndex: 0 })
     // Igual a advanceAfterResolve: fica no overlay para o Continue da operação.
     if (get().current !== current) return
     await get().refresh()
@@ -142,7 +140,7 @@ export const opsSlice = (set: StoreSet, get: StoreGet) =>
     // tudo staged. Concluir é só sair do overlay; a entrada do stash continua
     // existindo e o drop (ou commit do resultado) é decisão do usuário.
     if (op === 'stash') {
-      set({ resolverOpen: false, conflictFiles: [], conflictIndex: 0, message: get().tr('cr.stashDone') })
+      set({ resolverOpen: false, conflictFiles: [], conflictIndex: 0 })
       await get().refresh()
       return
     }

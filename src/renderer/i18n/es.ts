@@ -664,8 +664,6 @@ export const es: Record<DictKey, string> = {
   'cr.tabLabel': 'Conflictos ({n})',
   'cr.jumpTo': 'Ir a un archivo en conflicto',
   'cr.noFiles': 'Ningún archivo en conflicto.',
-  'cr.applied': 'Resuelto {f}',
-  'cr.deleteApplied': 'Borrado {f}',
   'pal.push': 'Push',
   'pal.pull': 'Pull',
   'pal.fetch': 'Fetch',

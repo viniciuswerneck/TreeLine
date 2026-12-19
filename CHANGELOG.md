@@ -27,6 +27,13 @@ não case com o `package.json`.
   via snap ou flatpak, o app não mostra o aviso de nova versão (o sistema
   atualiza sozinho).
 
+### Fixed
+
+- **Mensagem de commit preservada ao resolver conflitos**: resolver por lado,
+  salvar o resultado, resolver todos ou concluir um stash trocava o rascunho da
+  mensagem por um aviso ("Resolvido …"). A orientação do stash agora aparece
+  na própria tela de conflitos resolvidos.
+
 ## [0.7.1] - 2026-11-30
 
 ### Added

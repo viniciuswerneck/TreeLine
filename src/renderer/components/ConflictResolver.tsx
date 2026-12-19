@@ -583,7 +583,7 @@ export default function ConflictResolver() {
           <div className="cr-done">
             <Check size={30} />
             <p className="cr-done-title">{tr('cr.allResolved')}</p>
-            <p className="cr-done-hint">{tr('cr.allResolvedHint')}</p>
+            <p className="cr-done-hint">{op === 'stash' ? tr('cr.stashDone') : tr('cr.allResolvedHint')}</p>
           </div>
         ) : (
           <>

@@ -662,8 +662,6 @@ export const en = {
   'cr.tabLabel': 'Conflicts ({n})',
   'cr.jumpTo': 'Jump to a conflicting file',
   'cr.noFiles': 'No conflicting files.',
-  'cr.applied': 'Resolved {f}',
-  'cr.deleteApplied': 'Deleted {f}',
   'pal.push': 'Push',
   'pal.pull': 'Pull',
   'pal.fetch': 'Fetch',
