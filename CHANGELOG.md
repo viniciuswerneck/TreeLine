@@ -32,6 +32,8 @@ não case com o `package.json`.
 
 ### Fixed
 
+- **Amend desmarca sozinho** depois do commit e ao trocar de repositório (antes
+  o commit seguinte podia reescrever o anterior sem querer).
 - **Commit barrado em silêncio**: se um hook recusa o commit sem imprimir nada,
   o app agora avisa e mantém a mensagem (antes parecia ter dado certo).
 - **Mensagem de commit preservada ao resolver conflitos**: resolver por lado,

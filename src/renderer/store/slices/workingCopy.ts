@@ -156,8 +156,8 @@ export const workingCopySlice = (set: StoreSet, get: StoreGet) =>
         }
       )
       if (ok) {
-        // Só o signoff persiste: pular hooks ou trocar autor vale para um commit.
-        set({ message: '', commitOpts: { signoff: get().commitOpts.signoff }, selectedFile: null, diff: '' })
+        // Só o signoff persiste: Amend ligado reescreveria o commit recém-feito.
+        set({ message: '', amend: false, commitOpts: { signoff: get().commitOpts.signoff }, selectedFile: null, diff: '' })
         await get().refresh()
       }
     } finally {
